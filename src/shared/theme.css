@@ -1,0 +1,12 @@
+:root {
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #172334;
+  background: #fff;
+}
+
+body { margin: 0; }
+main { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+label { font-weight: 600; }
+textarea { display: block; box-sizing: border-box; width: 100%; margin-bottom: 0.75rem; }
+button, textarea { font: inherit; }
+section { overflow-wrap: anywhere; }

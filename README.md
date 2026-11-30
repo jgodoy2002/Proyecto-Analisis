@@ -1,75 +1,39 @@
-# React + TypeScript + Vite
+# El problema del viajante
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+¿En qué orden podemos visitar cuatro atracciones de Magic Kingdom y volver a Cinderella Castle por el camino más corto? En esta primera versión, el módulo prueba todos los recorridos posibles.
 
-Currently, two official plugins are available:
+## Cómo probarlo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+En la carpeta `Proyecto-Analisis`, instala las dependencias la primera vez y arranca Vite.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Abre la dirección que muestra Vite y pulsa **Calcular ruta**. Con las paradas precargadas, la longitud debe ser de 4 unidades.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+Cinderella Castle → Space Mountain → Astro Orbiter → Jungle Cruise → Cinderella Castle
 ```
+
+Puedes comprobar la suma a mano. Las coordenadas de prueba forman un cuadrado de lado 1 y la ruta pasa por los cuatro lados. Las posiciones son inventadas. Los nombres de las atracciones vienen del catálogo del parque. [Catálogo de Walt Disney World](https://disneyworld.disney.go.com/attractions/)
+
+Para probar otras paradas, escribe una por línea con el formato `ID, x, y`. La primera fila fija el origen. El formulario admite de 3 a 10 paradas, con IDs distintos y coordenadas finitas.
+
+## Cómo elige la ruta
+
+[La fuerza bruta](src/algorithms/tsp/bruteForce.ts) cambia el orden de las paradas que quedan después del origen. Suma las distancias en línea recta, calculadas con `Math.hypot`, a medida que añade paradas. Al final suma el regreso al origen y compara la longitud con la menor que ha encontrado. En caso de empate, conserva la primera ruta que probó.
+
+Con cuatro paradas hay seis órdenes que probar porque el castillo queda fijo. Con diez hay 362.880. Añadir una undécima parada subiría la cuenta a 3.628.800 rutas. De ahí sale el límite de diez en el formulario.
+
+## Qué hay en `src/shared`
+
+[`src/shared`](src/shared) reúne piezas que los demas módulos del proyecto podrian usar. Las reglas del recorrido, como volver al origen y aceptar hasta diez paradas, viven en el módulo del viajante.
+
+- [`contracts.ts`](src/shared/contracts.ts) define `Solver`, un tipo para funciones que reciben una entrada y devuelven un resultado. En el viajante, la entrada es la lista de paradas y el resultado contiene el circuito y su longitud. También define `Measurement`, que guarda el tiempo junto con el resultado o el mensaje de error.
+- [`statistics.ts`](src/shared/statistics.ts) mide una operación con `performance.now()`. Al pulsar **Calcular ruta**, [`TspLab.tsx`](src/algorithms/tsp/TspLab.tsx) lo usa para medir cuánto tardan la lectura de las filas y la búsqueda del recorrido. Si los datos son inválidos, la función devuelve el mensaje para mostrarlo en pantalla.
+- [`Panel.tsx`](src/shared/Panel.tsx) crea una sección con título. El formulario lo usa para agrupar las paradas y para mostrar el resultado en una sección aparte.
+- [`theme.css`](src/shared/theme.css) fija la tipografía, los colores y el ancho de lectura de la app. [`main.tsx`](src/main.tsx) lo carga al iniciar.
+
+Para verificar el proyecto, ejecuta `pnpm test`, `pnpm lint` y `pnpm build`.
