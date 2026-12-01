@@ -1,5 +1,7 @@
-import { TspLab } from './algorithms/tsp/TspLab.tsx'
-
 export default function App() {
-  return <TspLab />
+  return (
+    <main>
+      <h1>Laboratorio de decisiones</h1>
+    </main>
+  )
 }
