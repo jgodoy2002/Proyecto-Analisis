@@ -1,3 +1,4 @@
+/*
 import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
@@ -118,5 +119,9 @@ function App() {
     </>
   )
 }
-
+*/
+import SetCover from "./SetCover/setcover"
+function App(){
+  return <SetCover/>;
+}
 export default App
