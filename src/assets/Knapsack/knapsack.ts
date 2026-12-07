@@ -1,85 +1,136 @@
-//Algoritmo Knapsack usando programacion dinamica
-function knapsack(W: number, val: number[], wt: number[]) {
-  // Validaciones de el valor de el objeto y el peso del objeto
-  if (!Number.isSafeInteger(W) || W < 0) {
-    throw new Error("La capacidad debe ser un entero no negativo.");
+export interface Item {
+  id: number;
+  name: string;
+  weightKg: number;
+  value: number; // Utilidad del objeto para Disney
+}
+
+export interface KnapsackResult {
+  selectedItems: Item[];
+  totalWeightKg: number;
+  totalUtility: number;
+  capacityKg: number;
+  remainingCapacityKg: number;
+}
+
+export function knapsack(items: Item[], capacityKg: number): KnapsackResult {
+  if (!Number.isFinite(capacityKg) || capacityKg < 0) {
+    throw new Error("La capacidad debe ser un número válido y no negativo.");
   }
 
-  if (val.length !== wt.length) {
-    throw new Error("Los arreglos deben tener la misma longitud.");
-  }
+  // Convertir a centesimas de kilogramo
+  const capacity = Math.round(capacityKg * 100);
 
-  for (let i = 0; i < wt.length; i++) {
-    if (!Number.isSafeInteger(wt[i]) || wt[i] <= 0) {
-      throw new Error("Los pesos deben ser enteros positivos.");
+  const weights = items.map((item) => Math.round(item.weightKg * 100));
+
+  // Validar articulos
+  items.forEach((item, index) => {
+    if (
+      !Number.isFinite(item.weightKg) ||
+      !Number.isFinite(item.value) ||
+      item.weightKg <= 0 ||
+      item.value < 0 ||
+      weights[index] <= 0
+    ) {
+      throw new Error(`Artículo inválido: ${item.name}`);
     }
+  });
 
-    if (!Number.isFinite(val[i]) || val[i] < 0) {
-      throw new Error("Los valores deben ser no negativos.");
-    }
-  }
+  const n = items.length;
 
-  const n = wt.length;
+  // dp[c] guarda la utilidad maxima para capacidad c
+  const dp = new Array<number>(capacity + 1).fill(0);
 
-  const dp: number[][] = Array.from({ length: n + 1 }, () =>
-    Array(W + 1).fill(0),
+  // Guardar las decisiones de cada articulo y capacidad
+  const decisions = Array.from({ length: n }, () =>
+    new Array<boolean>(capacity + 1).fill(false),
   );
 
-  // Construir tabla de programacion dinamica
-  for (let i = 0; i <= n; i++) {
-    for (let j = 0; j <= W; j++) {
-      // Casos base
-      if (i === 0 || j === 0) {
-        dp[i][j] = 0;
-      } else {
-        let pick = 0;
+  for (let i = 0; i < n; i++) {
+    const weight = weights[i];
+    const value = items[i].value;
 
-        // Incluir el elemento SOLAMENTE si cabe
-        if (wt[i - 1] <= j) {
-          pick = val[i - 1] + dp[i - 1][j - wt[i - 1]];
-        }
+    // Recorrer de mayor a menor: Knapsack 0/1
+    for (let c = capacity; c >= weight; c--) {
+      const newValue = dp[c - weight] + value;
 
-        // No incluir el elemento, en caso de que no se pueda incluir o si no es óptimo incluirlo
-        const notPick = dp[i - 1][j];
-
-        // Elegir el mayor valor de los objetos
-        dp[i][j] = Math.max(pick, notPick);
+      if (newValue > dp[c]) {
+        dp[c] = newValue;
+        decisions[i][c] = true;
       }
     }
   }
 
-  // Reconstruir los elementos seleccionados
-  const selectedItems: number[] = [];
+  // Reconstruccion usando las decisiones guardadas
+  const selectedItems: Item[] = [];
+  let remainingCapacity = capacity;
 
-  let remainingCapacity = W; // Para saber cuánto espacio queda en la mochila después de seleccionar los elementos
-
-  for (let i = n; i > 0; i--) {
-    // Si el valor cambio, el elemento fue seleccionado
-    if (dp[i][remainingCapacity] > dp[i - 1][remainingCapacity]) {
-      selectedItems.push(i - 1);
-
-      remainingCapacity -= wt[i - 1];
+  for (let i = n - 1; i >= 0; i--) {
+    if (decisions[i][remainingCapacity]) {
+      selectedItems.push(items[i]);
+      remainingCapacity -= weights[i];
     }
   }
 
-  // Restaurar orden original
   selectedItems.reverse();
 
-  // Calcular peso total
-  const totalWeight = selectedItems.reduce((sum, index) => sum + wt[index], 0);
+  const totalWeightKg = selectedItems.reduce(
+    (sum, item) => sum + item.weightKg,
+    0,
+  );
 
-  // Calcular valor total
-  const totalValue = selectedItems.reduce((sum, index) => sum + val[index], 0);
+  const totalUtility = selectedItems.reduce((sum, item) => sum + item.value, 0);
 
-  // Retornar resultados de la mochila
   return {
-    maxValue: dp[n][W],
     selectedItems,
-    totalWeight,
-    totalValue,
-    remainingCapacity: W - totalWeight,
-    dp,
+    totalWeightKg,
+    totalUtility,
+    capacityKg,
+    remainingCapacityKg: Number((capacityKg - totalWeightKg).toFixed(2)),
   };
 }
 
-export default knapsack;
+// ========================================
+// PRUEBA: VIAJE A DISNEY
+// ========================================
+
+const itemsDisney: Item[] = [
+  { id: 1, name: "Botella de agua", weightKg: 0.5, value: 90 },
+  { id: 2, name: "Cargador portátil", weightKg: 0.3, value: 100 },
+  { id: 3, name: "Cámara", weightKg: 1.2, value: 75 },
+  { id: 4, name: "Protector solar", weightKg: 0.2, value: 95 },
+  { id: 5, name: "Audífonos", weightKg: 0.2, value: 60 },
+  { id: 6, name: "Suéter", weightKg: 0.8, value: 70 },
+  { id: 7, name: "Snacks", weightKg: 0.4, value: 80 },
+  { id: 8, name: "Gorra", weightKg: 0.15, value: 65 },
+];
+
+const capacityDisney = 2;
+
+const resultado = knapsack(itemsDisney, capacityDisney);
+
+console.log("\n===== KNAPSACK 0/1 - DISNEY =====");
+
+console.log("Capacidad máxima:", resultado.capacityKg, "kg");
+
+console.log("\nArtículos seleccionados:");
+
+resultado.selectedItems.forEach((item) => {
+  console.log(`${item.name} | ${item.weightKg} kg | Utilidad: ${item.value}`);
+});
+
+console.log("\n===== RESULTADOS =====");
+
+console.log("Artículos disponibles:", itemsDisney.length);
+console.log("Artículos seleccionados:", resultado.selectedItems.length);
+console.log("Peso total:", resultado.totalWeightKg, "kg");
+console.log("Utilidad total:", resultado.totalUtility);
+console.log("Capacidad restante:", resultado.remainingCapacityKg, "kg");
+
+console.log("\nArtículos no seleccionados:");
+
+const selectedIds = new Set(resultado.selectedItems.map((item) => item.id));
+
+itemsDisney
+  .filter((item) => !selectedIds.has(item.id))
+  .forEach((item) => console.log(item.name));
