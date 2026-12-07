@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import KnapsackMission from './KnapsackMission'
 import './epcot-menu.css'
 
 const mapImage = `${import.meta.env.BASE_URL}epcot-map.jpg`
@@ -34,16 +35,22 @@ export default function EpcotMenu() {
   const mapDialog = useRef<HTMLDialogElement>(null)
 
   if (activeMission) {
+    const returnToMenu = () => {
+      setActiveMission(null)
+      requestAnimationFrame(() => document.getElementById(`epcot-mission-${activeMission}`)?.focus())
+    }
+
+    if (activeMission === 'knapsack') {
+      return <KnapsackMission onBack={returnToMenu} />
+    }
+
     return (
       <main className="epcot-screen epcot-empty">
         <button
           autoFocus
           className="epcot-back"
           type="button"
-          onClick={() => {
-            setActiveMission(null)
-            requestAnimationFrame(() => document.getElementById(`epcot-mission-${activeMission}`)?.focus())
-          }}
+          onClick={returnToMenu}
         >
           <span aria-hidden="true">←</span> Regresar al menú
         </button>
