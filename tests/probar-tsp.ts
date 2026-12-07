@@ -5,45 +5,33 @@ import {
   buildDistanceMatrix,
   tourCost,
   type City,
-} from '../src/assets/tsp/branchAndBound.js'
+} from '../src/assets/tsp/branchAndBound.ts'
 
 interface Parada extends City {
   id: string
   nombre: string
 }
 
-const castillo: Parada = { id: 'castillo', nombre: 'Cinderella Castle', x: 50, y: 45 }
+const entrada = { id: 'entrada', nombre: 'Entrada principal', x: 50, y: 92 }
 
 // Nombres del catálogo de Disney. Las coordenadas son ficticias y sirven para la prueba.
-// https://disneyworld.disney.go.com/attractions/magic-kingdom/
-const atracciones: readonly Parada[] = [
-  { id: 'jungle', nombre: 'Jungle Cruise', x: 27, y: 34 },
-  { id: 'pirates', nombre: 'Pirates of the Caribbean', x: 18, y: 39 },
-  { id: 'carpets', nombre: 'The Magic Carpets of Aladdin', x: 24, y: 42 },
-  { id: 'tiki', nombre: 'Walt Disney’s Enchanted Tiki Room', x: 22, y: 46 },
-  { id: 'treehouse', nombre: 'Swiss Family Treehouse', x: 32, y: 36 },
-  { id: 'tiana', nombre: 'Tiana’s Bayou Adventure', x: 15, y: 54 },
-  { id: 'thunder', nombre: 'Big Thunder Mountain Railroad', x: 12, y: 62 },
-  { id: 'bears', nombre: 'Country Bear Musical Jamboree', x: 25, y: 52 },
-  { id: 'haunted', nombre: 'Haunted Mansion', x: 31, y: 64 },
-  { id: 'peter', nombre: 'Peter Pan’s Flight', x: 39, y: 65 },
-  { id: 'small-world', nombre: '“it’s a small world”', x: 36, y: 70 },
-  { id: 'carrousel', nombre: 'Prince Charming Regal Carrousel', x: 49, y: 65 },
-  { id: 'pooh', nombre: 'The Many Adventures of Winnie the Pooh', x: 61, y: 66 },
-  { id: 'tea', nombre: 'Mad Tea Party', x: 69, y: 66 },
-  { id: 'mine-train', nombre: 'Seven Dwarfs Mine Train', x: 56, y: 72 },
-  { id: 'mermaid', nombre: 'Under the Sea - Journey of The Little Mermaid', x: 62, y: 80 },
-  { id: 'dumbo', nombre: 'Dumbo the Flying Elephant', x: 72, y: 77 },
-  { id: 'barnstormer', nombre: 'The Barnstormer', x: 76, y: 81 },
-  { id: 'philharmagic', nombre: 'Mickey’s PhilharMagic', x: 43, y: 60 },
-  { id: 'space', nombre: 'Space Mountain', x: 84, y: 46 },
-  { id: 'tron', nombre: 'TRON Lightcycle / Run', x: 86, y: 63 },
-  { id: 'peoplemover', nombre: 'Tomorrowland Transit Authority PeopleMover', x: 73, y: 44 },
-  { id: 'astro', nombre: 'Astro Orbiter', x: 74, y: 48 },
+// https://disneyworld.disney.go.com/attractions/epcot/
+const atracciones = [
+  { id: 'spaceship', nombre: 'Spaceship Earth', zona: 'celebration', x: 50, y: 80 },
+  { id: 'imagination', nombre: 'Journey into Imagination with Figment', zona: 'nature', x: 30, y: 74 },
+  { id: 'seas', nombre: 'The Seas with Nemo & Friends', zona: 'nature', x: 16, y: 54 },
+  { id: 'land', nombre: 'Living with the Land', zona: 'nature', x: 22, y: 66 },
+  { id: 'soarin', nombre: 'Soarin’ Around the World', zona: 'nature', x: 19, y: 61 },
+  { id: 'test-track', nombre: 'Test Track', zona: 'discovery', x: 82, y: 60 },
+  { id: 'mission-space', nombre: 'Mission: SPACE', zona: 'discovery', x: 76, y: 67 },
+  { id: 'cosmic-rewind', nombre: 'Guardians of the Galaxy: Cosmic Rewind', zona: 'discovery', x: 70, y: 77 },
+  { id: 'gran-fiesta', nombre: 'Gran Fiesta Tour Starring The Three Caballeros', zona: 'showcase', x: 33, y: 40 },
+  { id: 'frozen', nombre: 'Frozen Ever After', zona: 'showcase', x: 28, y: 28 },
+  { id: 'remy', nombre: 'Remy’s Ratatouille Adventure', zona: 'showcase', x: 72, y: 26 },
 ]
 
 function buscarParada(id: string): Parada {
-  if (id === castillo.id) return castillo
+  if (id === entrada.id) return entrada
   const parada = atracciones.find((atraccion) => atraccion.id === id)
   if (!parada) throw new Error(`Parada desconocida: ${id}. Usa --listar para ver los IDs.`)
   return parada
@@ -91,7 +79,7 @@ function probar(salida: Parada, seleccion: readonly Parada[]) {
     .map(({ nombre, ruta }) => ({ nombre, ruta, costo: tourCost(ruta, costos) }))
     .sort((a, b) => a.costo - b.costo)
 
-  console.log(`Magic Kingdom · ${pendientes.length} visitas intermedias · minutos simulados de traslado`)
+  console.log(`EPCOT · ${pendientes.length} visitas intermedias · minutos simulados de traslado`)
   console.log('Salida y regreso:', salida.nombre)
   console.log('Ruta manual:', mostrarRuta(rutaManual))
   console.table(candidatas.map(({ nombre, ruta, costo }) => ({
@@ -123,14 +111,14 @@ function probar(salida: Parada, seleccion: readonly Parada[]) {
 }
 
 const argumentos = argv.slice(2)
-assert.equal(atracciones.length, 23)
-assert.equal(new Set(atracciones.map(({ id }) => id)).size, 23)
+assert.equal(atracciones.length, 11)
+assert.equal(new Set([entrada, ...atracciones].map(({ id }) => id)).size, 12)
 
 if (argumentos.length === 1 && argumentos[0] === '--listar') {
-  console.table([castillo, ...atracciones].map(({ id, nombre }) => ({ id, parada: nombre })))
+  console.table([entrada, ...atracciones].map(({ id, nombre }) => ({ id, parada: nombre })))
 } else {
   const opcionSalida = argumentos.indexOf('--salida')
-  const idSalida = opcionSalida === -1 ? castillo.id : argumentos[opcionSalida + 1]
+  const idSalida = opcionSalida === -1 ? entrada.id : argumentos[opcionSalida + 1]
   if (!idSalida || idSalida.startsWith('--') || opcionSalida !== argumentos.lastIndexOf('--salida')) {
     throw new Error('Indica un único punto de salida con --salida ID. Usa --listar para ver los IDs.')
   }
