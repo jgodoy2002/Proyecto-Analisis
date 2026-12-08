@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import KnapsackMission from './KnapsackMission'
 import SetCoverMission from './SetCoverMission'
+import TspMission from './TspMission'
 import './epcot-menu.css'
 
 const mapImage = `${import.meta.env.BASE_URL}epcot-map.jpg`
@@ -49,18 +50,7 @@ export default function EpcotMenu() {
       return <SetCoverMission mapImage={mapImage} onBack={returnToMenu} />
     }
 
-    return (
-      <main className="epcot-screen epcot-empty">
-        <button
-          autoFocus
-          className="epcot-back"
-          type="button"
-          onClick={returnToMenu}
-        >
-          <span aria-hidden="true">←</span> Regresar al menú
-        </button>
-      </main>
-    )
+    return <TspMission mapImage={mapImage} onBack={returnToMenu} />
   }
 
   return (

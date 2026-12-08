@@ -1,0 +1,141 @@
+.epcot-tsp {
+  width: min(76rem, calc(100% - 3rem));
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 4rem;
+}
+
+.tsp-heading { margin: 1.5rem 0; }
+.tsp-heading > span { color: #426364; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.tsp-heading h1 { margin: 0.3rem 0 0; font: 700 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--display); letter-spacing: -0.035em; }
+.epcot-tsp h2,
+.epcot-tsp h3 { margin: 0; font: 700 clamp(1.15rem, 2vw, 1.5rem)/1.15 var(--display); }
+.epcot-tsp p { margin: 0.55rem 0 0; color: #365d60; }
+
+.tsp-panel {
+  min-width: 0;
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  border: 1px solid #c9bea9;
+  border-radius: 0.8rem;
+  background: var(--paper);
+  box-shadow: 0 5px #173f4214;
+}
+
+.tsp-guide { margin-bottom: 1.15rem; background: #f3eddf; }
+.tsp-guide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 1.5rem; margin: 0.8rem 0; padding-left: 1.25rem; font-size: 0.92rem; }
+.tsp-guide p { padding: 0.6rem 0.8rem; border-radius: 0.45rem; background: #d5eadc; font-weight: 700; }
+.tsp-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.tsp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.tsp-toolbar h2 { margin-right: auto; }
+.tsp-toolbar button,
+.tsp-overlap button {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #567477;
+  border-radius: 0.45rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.tsp-toolbar button:disabled { cursor: not-allowed; opacity: 0.54; }
+.tsp-toolbar .tsp-simulate { border-color: #0b6179; background: #0b6179; color: #fff; }
+.tsp-toolbar .tsp-primary { border-color: #99592b; background: var(--gold); }
+.tsp-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.75rem 0; color: #365d60; font-size: 0.85rem; font-weight: 700; }
+.tsp-legend span { display: flex; align-items: center; gap: 0.4rem; }
+.tsp-legend span::before { width: 1.6rem; height: 0.22rem; border-radius: 1rem; background: #c63726; content: ""; }
+.tsp-legend span:nth-child(2)::before { background: #693198; }
+.tsp-legend span:nth-child(3)::before { background: repeating-linear-gradient(90deg, #087f9c 0 5px, transparent 5px 8px); }
+
+.tsp-map-area { position: relative; }
+.tsp-map-area svg { display: block; width: 100%; height: auto; overflow: hidden; border-radius: 0.6rem; background: #abd8bf; }
+.tsp-street,
+.tsp-line,
+.tsp-hit { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tsp-street,
+.tsp-line,
+.tsp-walker { pointer-events: none; }
+.tsp-street { stroke: #173f4290; stroke-width: 2; stroke-dasharray: 1 5; }
+.tsp-player { stroke: #c63726; stroke-width: 3.5; }
+.tsp-optimal { stroke: #087f9c; stroke-width: 7; stroke-dasharray: 9 5; }
+.tsp-alternative { stroke: #693198; stroke-width: 4.5; stroke-dasharray: 6 4; }
+.tsp-chosen,
+.tsp-active { stroke: #ffcc4d; stroke-width: 6; filter: drop-shadow(0 1px 1px #173f42); }
+.tsp-hit { stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+.tsp-pin[role="button"],
+.tsp-path-label { cursor: pointer; }
+.tsp-pin circle { fill: #fffaf0; stroke: #173f42; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tsp-pin.visited circle { fill: #f4bf48; }
+.tsp-pin text,
+.tsp-path-label text { fill: #173f42; font-size: 23px; font-weight: 700; pointer-events: none; }
+.tsp-path-label rect { fill: #fffaf0; stroke: #693198; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tsp-path-label[aria-pressed="true"] rect { fill: #f4bf48; stroke: #173f42; }
+.tsp-pin:focus-visible circle,
+.tsp-path-label:focus-visible rect { stroke: #087f9c; stroke-width: 4; }
+.tsp-walker { fill: #087f9c; stroke: #fffaf0; stroke-width: 3; vector-effect: non-scaling-stroke; }
+
+.tsp-overlap {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 0.4rem;
+  width: min(18rem, 100%);
+  padding: 0.75rem;
+  transform: translateX(-50%);
+  border: 2px solid #693198;
+  border-radius: 0.55rem;
+  background: var(--paper);
+  box-shadow: 0 4px 12px #09292b50;
+}
+.tsp-overlap button { text-align: left; }
+.tsp-overlap small { display: block; color: #365d60; }
+.tsp-options,
+.tsp-simulation { margin-top: 0.85rem; padding: 0.8rem; border-radius: 0.55rem; background: #f3eddf; }
+.tsp-simulation { background: #d5eadc; }
+.tsp-options .tsp-toolbar,
+.tsp-simulation .tsp-toolbar { margin-top: 0.65rem; }
+.tsp-options .tsp-toolbar span { font-size: 0.85rem; }
+.tsp-simulation progress { width: 100%; margin-top: 0.55rem; accent-color: #087f9c; }
+
+.tsp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin: 0; }
+.tsp-stats div { padding: 0.6rem 0.8rem; border-radius: 0.45rem; background: #f8dda0; }
+.tsp-stats div:last-child { background: #d5eadc; }
+.tsp-stats dt { color: #365d60; font-size: 0.82rem; }
+.tsp-stats dd { margin: 0; font: 700 1.35rem var(--display); }
+.tsp-stop-heading { margin-top: 1rem; }
+.tsp-stops { display: grid; gap: 0.4rem; max-height: 24rem; margin: 0.7rem 0 1.25rem; overflow-y: auto; }
+.tsp-stops button,
+.tsp-route-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #c9bea9;
+  border-radius: 0.45rem;
+  background: #fffdf7;
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-align: left;
+}
+.tsp-stops button[aria-pressed="true"] { border-color: #693198; background: #eee4f7; }
+.tsp-stops button:disabled { cursor: not-allowed; opacity: 0.65; }
+.tsp-route-list { display: grid; gap: 0.4rem; margin: 0.65rem 0 0; padding: 0; list-style: none; }
+.tsp-route-list li { background: #f3eddf; }
+.tsp-route-list small { display: block; color: #365d60; }
+.tsp-actions,
+.tsp-result { margin-top: 1rem; }
+.tsp-result { background: #d5eadc; }
+
+.tsp-map-dialog { width: min(95vw, 52rem); max-height: 94dvh; padding: 0.7rem; border: 1px solid var(--ink); border-radius: 0.65rem; background: var(--paper); color: var(--ink); }
+.tsp-map-dialog::backdrop { background: #09292be0; }
+.tsp-map-dialog form { position: sticky; z-index: 3; top: 0; margin-bottom: 0.6rem; background: var(--paper); text-align: right; }
+
+@media (max-width: 54rem) {
+  .tsp-layout,
+  .tsp-guide ol { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 35rem) {
+  .epcot-tsp { width: calc(100% - 1.75rem); }
+  .tsp-map-dialog .expanded { min-width: 32rem; }
+}
