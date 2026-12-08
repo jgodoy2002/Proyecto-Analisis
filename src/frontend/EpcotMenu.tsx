@@ -11,22 +11,19 @@ const missions = [
     id: 'tsp',
     label: 'TSP',
     title: 'Recorre las atracciones',
-    description: 'Encuentra la ruta más corta entre las atracciones de EPCOT.',
-    symbol: '⌁',
+    description: 'Encuentra el circuito más corto por los senderos de EPCOT.',
   },
   {
     id: 'knapsack',
     label: 'MOCHILA 0/1',
     title: 'Prepara tu mochila',
-    description: 'Elige los artículos más útiles dentro de un límite de 2 kg.',
-    symbol: '◇',
+    description: 'Aprovecha un límite de 2 kg para llevar lo más útil.',
   },
   {
     id: 'cover',
     label: 'SET COVER',
     title: 'Vive más con menos paradas',
-    description: 'Cubre tus experiencias favoritas con la menor cantidad de paradas.',
-    symbol: '✦',
+    description: 'Cubre tus experiencias favoritas con el mínimo de paradas.',
   },
 ] as const
 
@@ -54,57 +51,56 @@ export default function EpcotMenu() {
   }
 
   return (
-    <main className="epcot-screen">
+    <main className="epcot-screen epcot-home">
       <header className="epcot-header">
-        <span className="epcot-mark" aria-hidden="true">✦</span>
         <span>Cuaderno de aventuras</span>
       </header>
 
-      <section className="epcot-hero" aria-labelledby="epcot-title">
-        <div className="epcot-hero-inner">
-          <div className="epcot-intro">
-            <h1 id="epcot-title">Misión <em>EPCOT</em></h1>
-            <p>Planea tu ruta, prepara tu mochila y elige qué experiencias vivir en el parque.</p>
-            <a className="epcot-cta" href="#misiones">
-              Ver misiones <span aria-hidden="true">↓</span>
-            </a>
-          </div>
+      <div className="epcot-home-layout">
+        <section className="epcot-intro" aria-labelledby="epcot-title">
+          <h1 id="epcot-title">Misión <em>EPCOT</em></h1>
+          <p>Tres retos de optimización para planear tu visita al parque.</p>
+        </section>
 
+        <section className="epcot-missions" id="misiones" aria-labelledby="epcot-missions-title">
+          <h2 id="epcot-missions-title">Elige una misión</h2>
+          <ul className="epcot-mission-list">
+            {missions.map(({ id, label, title, description }) => (
+              <li key={id}>
+                <button
+                  className="epcot-mission"
+                  id={`epcot-mission-${id}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveMission(id)
+                    window.scrollTo(0, 0)
+                  }}
+                >
+                  <span>
+                    <span className="epcot-mission-label">{label}</span>
+                    <strong>{title}</strong>
+                    <span className="epcot-mission-description">{description}</span>
+                  </span>
+                  <span className="epcot-mission-arrow" aria-hidden="true">→</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <figure className="epcot-map-figure">
+          <figcaption>Mapa del parque</figcaption>
           <button
             className="epcot-map"
             type="button"
             aria-label="Ampliar mapa de EPCOT"
             onClick={() => mapDialog.current?.showModal()}
           >
-            <img src={mapImage} alt="Mapa de EPCOT con sus atracciones y áreas principales" />
+            <img src={mapImage} width="1163" height="1352" alt="Mapa de EPCOT con sus atracciones y áreas principales" />
             <span>Ampliar mapa <span aria-hidden="true">↗</span></span>
           </button>
-        </div>
-      </section>
-
-      <section className="epcot-missions" id="misiones" aria-labelledby="epcot-missions-title">
-        <h2 id="epcot-missions-title">Elige una misión</h2>
-        <div className="epcot-cards">
-          {missions.map(({ id, label, title, description, symbol }) => (
-            <button
-              className={`epcot-card epcot-card-${id}`}
-              id={`epcot-mission-${id}`}
-              key={id}
-              type="button"
-              onClick={() => {
-                setActiveMission(id)
-                window.scrollTo(0, 0)
-              }}
-            >
-              <span className="epcot-card-label">{label}</span>
-              <span className="epcot-card-symbol" aria-hidden="true">{symbol}</span>
-              <strong>{title}</strong>
-              <span className="epcot-card-description">{description}</span>
-              <span className="epcot-card-action">Abrir misión <span aria-hidden="true">→</span></span>
-            </button>
-          ))}
-        </div>
-      </section>
+        </figure>
+      </div>
 
       <dialog className="epcot-map-dialog" ref={mapDialog} aria-label="Mapa ampliado de EPCOT">
         <form method="dialog">

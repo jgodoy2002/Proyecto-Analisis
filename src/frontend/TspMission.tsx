@@ -51,6 +51,7 @@ function pathDescription(path: WalkingPath) {
 export default function TspMission({ mapImage, onBack }: { mapImage: string; onBack: () => void }) {
   const [legs, setLegs] = useState<Leg[]>([])
   const [options, setOptions] = useState<Options | null>(null)
+  const [editingReturn, setEditingReturn] = useState(false)
   const [overlap, setOverlap] = useState<Overlap | null>(null)
   const [sort, setSort] = useState(false)
   const [comparison, setComparison] = useState<Circuit | null>(null)
@@ -58,6 +59,8 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   const [elapsed, setElapsed] = useState(0)
   const [playing, setPlaying] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const mapHeading = useRef<HTMLHeadingElement>(null)
+  const resultHeading = useRef<HTMLHeadingElement>(null)
 
   const visited = [0, ...legs.filter(({ to }) => to !== 0).map(({ to }) => to)]
   const closed = legs.at(-1)?.to === 0
@@ -66,18 +69,24 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   const available = stops.flatMap((stop, index) => visited.includes(index) ? [] : [{ ...stop, index, cost: walkingRoutes[current][index].cost }])
   if (sort) available.sort((a, b) => a.cost - b.cost)
 
-  const visible = options?.paths
-    .slice(options.page * pageSize, (options.page + 1) * pageSize)
-    .map((path, index) => ({ path, index: options.page * pageSize + index })) ?? []
+  const activeOptions = !closed || editingReturn ? options : null
+  const visible = activeOptions?.paths
+    .slice(activeOptions.page * pageSize, (activeOptions.page + 1) * pageSize)
+    .map((path, index) => ({ path, index: activeOptions.page * pageSize + index })) ?? []
   const chosenPath = options && legs[options.legIndex]?.path
   const pending = Boolean(options && !chosenPath)
+  const allVisited = available.length === 0
   const running = playing && simulation !== null && elapsed < simulation.circuit.cost
   const segment = simulation?.segments.find(({ end }) => elapsed <= end) ?? simulation?.segments.at(-1)
-  const instruction = pending && options
-    ? `Toca un camino para llegar a ${stops[options.target].name}.`
-    : closed ? 'Circuito cerrado. Compara tu ruta o reproduce el óptimo.'
-      : available.length === 0 ? 'Ya visitaste las 11 atracciones. Elige el camino de regreso.'
-        : `Estás en ${stops[current].name}. Elige tu próxima atracción.`
+  const mapTitle = closed && editingReturn ? 'Edita el sendero de regreso'
+    : pending ? 'Elige un sendero'
+    : closed ? 'Tu circuito en el mapa'
+      : allVisited ? 'Vuelve a la entrada' : 'Mapa de EPCOT'
+  const mapInstruction = closed && editingReturn ? 'Toca otro sendero para actualizar la comparación.'
+    : pending && options ? `Toca la línea o la etiqueta de minutos para llegar a ${stops[options.target].name}.`
+    : closed ? 'Compara en el mapa el recorrido que elegiste con el más corto.'
+      : allVisited ? 'Selecciona la entrada en el mapa o en tu itinerario.'
+        : `Desde ${stops[current].name}, elige un marcador o una atracción de la lista.`
 
   useEffect(() => {
     if (!running || !simulation) return
@@ -93,7 +102,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     setElapsed(0)
   }
 
-  function openPaths(target: number) {
+  function openPaths(target: number, fromItinerary = false) {
     setOptions({
       target,
       legIndex: legs.length,
@@ -101,6 +110,12 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
       page: 0,
     })
     setOverlap(null)
+    if (fromItinerary && window.matchMedia('(max-width: 54rem)').matches) {
+      requestAnimationFrame(() => {
+        mapHeading.current?.focus({ preventScroll: true })
+        mapHeading.current?.scrollIntoView({ block: 'start' })
+      })
+    }
   }
 
   function choosePath(index: number) {
@@ -110,6 +125,10 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     setOverlap(null)
     stopSimulation()
     setComparison(leg.to === 0 ? comparison ?? solveCircuit(visited) : null)
+    if (leg.to === 0) {
+      setEditingReturn(false)
+      if (!dialog.current?.open) requestAnimationFrame(() => resultHeading.current?.focus())
+    }
   }
 
   function undo() {
@@ -130,11 +149,40 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     stopSimulation()
   }
 
-  function startSimulation() {
+  function startSimulation(fromResults = false) {
     const circuit = comparison ?? solveCircuit(visited)
     setSimulation({ circuit, segments: simulateSegments(circuit) })
     setElapsed(0)
     setPlaying(true)
+    setEditingReturn(false)
+    setOverlap(null)
+    if (fromResults) mapHeading.current?.focus()
+  }
+
+  function renderOptions(inDialog = false) {
+    if (!options || !activeOptions) return null
+    const multiplePages = options.paths.length > pageSize
+
+    return (
+      <div className="tsp-options">
+        {inDialog && <h3>Senderos a {stops[options.target].name}</h3>}
+        {chosenPath && <p role="status"><strong>Sendero elegido · {time(chosenPath.cost)}</strong> <small>{pathDescription(chosenPath)}.</small></p>}
+        <div className="tsp-toolbar tsp-path-controls">
+          <span aria-live="polite">
+            {multiplePages
+              ? `${options.page * pageSize + 1}–${options.page * pageSize + visible.length} de ${options.paths.length} senderos`
+              : `${options.paths.length} ${options.paths.length === 1 ? 'sendero disponible' : 'senderos disponibles'}`}
+          </span>
+          {multiplePages && (
+            <>
+              <button type="button" disabled={options.page === 0} onClick={() => { setOverlap(null); setOptions({ ...options, page: options.page - 1 }) }}>Anteriores</button>
+              <button type="button" disabled={(options.page + 1) * pageSize >= options.paths.length} onClick={() => { setOverlap(null); setOptions({ ...options, page: options.page + 1 }) }}>Más caminos</button>
+            </>
+          )}
+          <button type="button" onClick={() => { setOptions(null); setOverlap(null) }}>{chosenPath ? 'Listo' : 'Cancelar'}</button>
+        </div>
+      </div>
+    )
   }
 
   function selectStreet(event: MouseEvent<SVGPolylineElement>, indices: number[]) {
@@ -238,104 +286,137 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   }
 
   return (
-    <main className="epcot-screen">
+    <main className="epcot-screen tsp-screen">
       <div className="epcot-tsp">
-        <button autoFocus type="button" className="epcot-back" onClick={onBack}>← Regresar al menú</button>
-        <header className="tsp-heading">
-          <span>Problema del viajante · TSP</span>
-          <h1>Recorre EPCOT</h1>
-          <p>Visita las 11 atracciones siguiendo los senderos y regresa a la Entrada principal.</p>
-        </header>
-        <section className="tsp-panel tsp-guide" aria-labelledby="tsp-guide-title">
-          <h2 id="tsp-guide-title">Cómo jugar</h2>
+        <button autoFocus type="button" className="tsp-back" onClick={onBack}>← Regresar al menú</button>
+        <div className="tsp-intro">
+          <header className="tsp-heading">
+            <span>Problema del viajante · TSP</span>
+            <h1>Recorre EPCOT</h1>
+            <p>Visita las 11 atracciones por los senderos y vuelve a la Entrada principal.</p>
+          </header>
+          <dl className="tsp-stats" aria-label="Progreso del circuito">
+            <div><dt>Paradas visitadas</dt><dd>{visited.length - 1}<small> / {stops.length - 1}</small></dd></div>
+            <div><dt>Tiempo simulado</dt><dd>{time(total)}</dd></div>
+          </dl>
+        </div>
+        <details className="tsp-guide">
+          <summary>Cómo jugar</summary>
           <ol>
             <li>Elige una atracción en el mapa o en la lista.</li>
             <li>Toca la línea del sendero que quieres seguir.</li>
             <li>Vuelve a la entrada y compara tu circuito con el óptimo.</li>
           </ol>
-          <p role="status">{instruction}</p>
-        </section>
+        </details>
         <div className="tsp-layout">
-          <section className="tsp-panel" aria-labelledby="tsp-map-title">
-            <div className="tsp-toolbar">
-              <h2 id="tsp-map-title">Mapa de EPCOT</h2>
-              <button type="button" onClick={() => { setOverlap(null); dialog.current?.showModal() }}>Ampliar mapa</button>
-              <button type="button" className="tsp-simulate" disabled={visited.length < 2 || pending} onClick={startSimulation}>Simular ruta óptima</button>
+          <section className="tsp-workspace" aria-labelledby="tsp-map-title">
+            <div className="tsp-map-heading">
+              <h2 id="tsp-map-title" tabIndex={-1} ref={mapHeading}>{mapTitle}</h2>
+              <button type="button" className="tsp-text-button" onClick={() => { setOverlap(null); dialog.current?.showModal() }}>Ampliar mapa <span aria-hidden="true">↗</span></button>
             </div>
-            <div className="tsp-legend"><span>Mi ruta</span><span>Opciones</span><span>Ruta óptima</span></div>
-            {drawMap()}
-            {options && (
-              <div className="tsp-options" aria-live="polite">
-                <h3>{stops[options.target].name}</h3>
-                <p>{chosenPath ? `Camino seleccionado · ${time(chosenPath.cost)} simulados. ${pathDescription(chosenPath)}.` : 'Toca una línea o su etiqueta de minutos para escoger.'}</p>
-                <div className="tsp-toolbar">
-                  <span>Mostrando {options.page * pageSize + 1}–{options.page * pageSize + visible.length} de {options.paths.length} caminos</span>
-                  <button type="button" disabled={options.page === 0} onClick={() => { setOverlap(null); setOptions({ ...options, page: options.page - 1 }) }}>Anteriores</button>
-                  <button type="button" disabled={(options.page + 1) * pageSize >= options.paths.length} onClick={() => { setOverlap(null); setOptions({ ...options, page: options.page + 1 }) }}>Más caminos</button>
-                  <button type="button" onClick={() => { setOptions(null); setOverlap(null) }}>{chosenPath ? 'Listo' : 'Cancelar'}</button>
-                </div>
+            <p className="tsp-map-instruction" role="status">{mapInstruction}</p>
+            {!closed && <a className="tsp-mobile-link" href="#tsp-stops-title">Ir al itinerario ↓</a>}
+            {(legs.length > 0 || activeOptions || simulation) && (
+              <div className="tsp-legend">
+                {legs.length > 0 && <span className="tsp-legend-player">Mi ruta</span>}
+                {activeOptions && <span className="tsp-legend-options">Opciones</span>}
+                {(comparison || simulation) && <span className="tsp-legend-optimal">Ruta óptima</span>}
               </div>
             )}
+            {renderOptions()}
+            {drawMap()}
             {simulation && (
               <section className="tsp-simulation" aria-label="Simulación de la ruta óptima">
-                <strong>✓ Óptimo comprobado · {time(simulation.circuit.cost)}</strong>
-                <p>{elapsed === simulation.circuit.cost ? 'Simulación terminada: de vuelta en la Entrada principal.' : `Próxima parada: ${stops[simulation.circuit.order[(segment?.leg ?? 0) + 1]].name}`}</p>
+                <h3>Simulación de la ruta óptima</h3>
+                <p>{elapsed === simulation.circuit.cost ? 'Simulación terminada. Volviste a la Entrada principal.' : `Próxima parada: ${stops[simulation.circuit.order[(segment?.leg ?? 0) + 1]].name}`}</p>
                 <progress max={simulation.circuit.cost} value={elapsed} aria-label="Progreso de la simulación" />
-                <p>Acumulado: {time(elapsed)} simulados</p>
+                <p>{time(elapsed)} de {time(simulation.circuit.cost)} simulados</p>
                 <div className="tsp-toolbar">
                   <button type="button" disabled={!running} onClick={() => setPlaying(false)}>Pausar</button>
                   <button type="button" disabled={running || elapsed >= simulation.circuit.cost} onClick={() => setPlaying(true)}>Continuar</button>
                   <button type="button" onClick={() => { setElapsed(0); setPlaying(true) }}>Volver a reproducir</button>
                 </div>
-                {comparison && <p>Ahorro posible: {time(total - comparison.cost)} simulados.</p>}
               </section>
             )}
           </section>
-          <section className="tsp-panel" aria-labelledby="tsp-stops-title">
-            <dl className="tsp-stats">
-              <div><dt>{closed ? 'Circuito cerrado' : 'Ruta abierta'}</dt><dd>{time(total)}</dd></div>
-              <div><dt>Atracciones visitadas</dt><dd>{visited.length - 1} de {stops.length - 1}</dd></div>
-            </dl>
-            <div className="tsp-toolbar tsp-stop-heading">
-              <h2 id="tsp-stops-title">Próxima parada</h2>
-              <button type="button" aria-pressed={sort} onClick={() => setSort(!sort)}>{sort ? 'Orden original' : 'Ordenar por costo'}</button>
+          <section className="tsp-itinerary" aria-labelledby="tsp-stops-title">
+            {comparison ? (
+              <div className="tsp-result">
+                <h2 id="tsp-stops-title" ref={resultHeading} tabIndex={-1}>{allVisited ? 'Circuito completo' : 'Circuito cerrado'}</h2>
+                <p role="status">{total === comparison.cost
+                  ? 'Encontraste una ruta óptima.'
+                  : `Podías ahorrar ${time(total - comparison.cost)}.`} {allVisited ? 'Visitaste las 11 atracciones.' : 'El cálculo incluye únicamente las paradas que elegiste.'}</p>
+                <dl className="tsp-result-metrics">
+                  <div><dt>Mi ruta</dt><dd>{time(total)}</dd></div>
+                  <div><dt>Óptimo comprobado</dt><dd>{time(comparison.cost)}</dd></div>
+                </dl>
+                <div className="tsp-toolbar">
+                  <button type="button" className="tsp-primary" onClick={() => startSimulation(true)}>Simular ruta óptima</button>
+                  {options && (
+                    <button type="button" aria-pressed={editingReturn} onClick={() => {
+                      setEditingReturn(!editingReturn)
+                      setOverlap(null)
+                      if (!editingReturn) mapHeading.current?.focus()
+                    }}>
+                      {editingReturn ? 'Ocultar senderos de regreso' : 'Cambiar sendero de regreso'}
+                    </button>
+                  )}
+                </div>
+                <details className="tsp-result-details">
+                  <summary>Ver el orden óptimo y el cálculo</summary>
+                  <ol>{comparison.order.map((index, rank) => <li key={rank}>{stops[index].name}</li>)}</ol>
+                  <p>Branch &amp; Bound exploró {comparison.expanded} nodos y podó {comparison.pruned}.</p>
+                </details>
+              </div>
+            ) : (
+              <>
+                <div className="tsp-toolbar tsp-stop-heading">
+                  <h2 id="tsp-stops-title">{allVisited ? 'Regreso a la entrada' : 'Próxima parada'}</h2>
+                  {available.length > 1 && <button type="button" aria-pressed={sort} onClick={() => setSort(!sort)}>{sort ? 'Orden original' : 'Ordenar por costo'}</button>}
+                </div>
+                {allVisited ? <p>Ya visitaste las 11 atracciones. Elige un sendero para cerrar el circuito.</p> : (
+                  <>
+                    <p>Tiempo mínimo desde <strong>{stops[current].name}</strong>.</p>
+                    <div className="tsp-stops">
+                      {available.map(({ id, name, index, cost }) => (
+                        <button type="button" key={id} aria-pressed={options?.target === index} onClick={() => openPaths(index, true)}>
+                          <strong>{name}</strong><span>{time(cost)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {visited.length > 1 && (
+                  <div className="tsp-toolbar tsp-next-actions">
+                    <button type="button" className={allVisited ? 'tsp-primary' : ''} disabled={pending} onClick={() => openPaths(0, true)}>
+                      {allVisited ? 'Elegir el regreso' : 'Regresar con estas paradas'}
+                    </button>
+                    <button type="button" disabled={pending} onClick={() => startSimulation(true)}>Simular ruta óptima</button>
+                  </div>
+                )}
+              </>
+            )}
+            <div className="tsp-toolbar tsp-route-heading">
+              <h3>Mi ruta</h3>
+              {(legs.length > 0 || options) && <button type="button" onClick={undo}>Deshacer</button>}
+              {legs.length > 0 && <button type="button" onClick={reset}>Reiniciar</button>}
             </div>
-            <p>Minutos simulados por el camino más corto desde {stops[current].name}.</p>
-            <div className="tsp-stops">
-              {available.map(({ id, name, index, cost }) => (
-                <button type="button" key={id} disabled={closed} aria-pressed={options?.target === index} onClick={() => openPaths(index)}>
-                  <strong>{name}</strong><span>{time(cost)}</span>
-                </button>
-              ))}
-              {available.length === 0 && <p>Todas las atracciones están en tu ruta.</p>}
-            </div>
-            <h2 className="tsp-route-heading">Mi ruta</h2>
             {legs.length > 0 ? (
               <ol className="tsp-route-list">
                 {legs.map(({ to, path }) => (
                   <li key={to}><span><strong>{to === 0 ? 'Regreso a la Entrada principal' : stops[to].name}</strong><small>{pathDescription(path)}</small></span><b>{time(path.cost)}</b></li>
                 ))}
               </ol>
-            ) : <p>Elige una atracción y toca un sendero para empezar.</p>}
-            <div className="tsp-toolbar tsp-actions">
-              <button type="button" className="tsp-primary" disabled={visited.length < 2 || closed || pending} onClick={() => openPaths(0)}>Elegir el regreso</button>
-              <button type="button" disabled={legs.length === 0 && !options} onClick={undo}>Deshacer</button>
-              <button type="button" onClick={reset}>Reiniciar</button>
-            </div>
+            ) : <p>Tu recorrido aparecerá aquí cuando elijas el primer sendero.</p>}
           </section>
         </div>
-        {comparison && (
-          <section className="tsp-panel tsp-result" role="status">
-            <h2>{total === comparison.cost ? '¡Encontraste un circuito óptimo!' : 'Hay un circuito más corto para tus paradas'}</h2>
-            <p>Tu ruta: {time(total)} · Óptimo comprobado: {time(comparison.cost)} · Ahorro posible: {time(total - comparison.cost)}.</p>
-            <p>{comparison.order.map((index) => stops[index].name).join(' → ')}</p>
-            <p>Branch &amp; Bound: {comparison.expanded} nodos explorados y {comparison.pruned} podados.</p>
-          </section>
-        )}
-        <dialog className="tsp-map-dialog" ref={dialog} aria-label="Mapa ampliado de EPCOT" onClose={() => setOverlap(null)}>
+        <dialog className="tsp-map-dialog" ref={dialog} aria-label="Mapa ampliado de EPCOT" onClose={() => {
+          setOverlap(null)
+          if (comparison) resultHeading.current?.focus()
+        }}>
           <form method="dialog"><button type="submit" className="epcot-back">Cerrar mapa</button></form>
+          {renderOptions(true)}
           {drawMap(true)}
-          {options && <p>Toca una línea o etiqueta para elegir el sendero. Puedes consultar más caminos en el tablero principal.</p>}
         </dialog>
       </div>
     </main>

@@ -1,227 +1,55 @@
 .epcot-knapsack {
-  width: min(72rem, calc(100% - 3rem));
-  margin: 0 auto;
-  padding: clamp(1.5rem, 4vw, 3rem) 0 4rem;
+  --planning-accent: var(--gold-ink);
+  --planning-tint: var(--gold-wash);
 }
 
-.knapsack-heading {
-  margin: 1.5rem 0;
+.knapsack-layout {
+  grid-template-areas: "options dashboard" "options comparison";
+  grid-template-rows: auto 1fr;
+  row-gap: 0.4rem;
 }
-
-.knapsack-kicker {
-  color: #426364;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.knapsack-heading h1 {
-  margin: 0.3rem 0 0;
-  font: 700 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--display);
-  letter-spacing: -0.035em;
-}
-
-.knapsack-heading p {
-  margin: 0.6rem 0 0;
-  color: #365d60;
-}
-
-.knapsack-instructions,
-.knapsack-dashboard,
-.knapsack-result {
-  padding: clamp(1rem, 3vw, 1.3rem);
-  border: 1px solid #c9bea9;
-  border-radius: 0.8rem;
-  background: var(--paper);
-  box-shadow: 0 5px #173f4214;
-}
-
-.knapsack-instructions {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 1rem 2rem;
-  margin-bottom: 1.2rem;
-  background: #f3eddf;
-}
-
-.knapsack-instructions h2,
-.knapsack-dashboard h2,
-.knapsack-result h2,
-.knapsack-result h3 {
-  margin: 0;
-  font: 700 clamp(1.2rem, 2.4vw, 1.5rem)/1.1 var(--display);
-}
-
-.knapsack-instructions ol {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem 1.5rem;
-  margin: 0;
-  padding-left: 1.3rem;
-  color: #365d60;
-  font-size: 0.9rem;
-}
-
-.knapsack-instructions li::marker {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.knapsack-dashboard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-  align-items: center;
-  gap: 1rem 1.5rem;
-  margin-bottom: 1.2rem;
-}
-
-.knapsack-dashboard h2 {
-  margin-top: 0.2rem;
-}
-
-.knapsack-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
-  margin: 0;
-}
-
-.knapsack-stats > div {
-  min-width: 0;
-  padding: 0.65rem;
-  border: 1px solid #173f4233;
-  border-radius: 0.45rem;
-  background: #f0e7d4;
-}
-
-.knapsack-stats > div:first-child { background: #f8dda0; }
-.knapsack-stats > div:last-child { background: #d5eadc; }
-.knapsack-stats dt { color: #365d60; font-size: 0.75rem; }
-.knapsack-stats dd { margin: 0; font: 700 clamp(1rem, 2vw, 1.4rem) var(--display); }
-
-.knapsack-capacity {
-  width: 100%;
-  height: 0.65rem;
-  grid-column: 1 / -1;
-  appearance: none;
-  overflow: hidden;
-  border: 0;
-  border-radius: 1rem;
-  background: #f0e7d4;
-}
-
-.knapsack-capacity::-webkit-progress-bar { background: #f0e7d4; }
-.knapsack-capacity::-webkit-progress-value { background: var(--ink); }
-.knapsack-capacity::-moz-progress-bar { background: var(--ink); }
-
-.knapsack-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.knapsack-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.7rem;
-  padding: 0.85rem;
-  border: 1px solid #c9bea9;
-  border-radius: 0.7rem;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 4px #173f4214;
-  text-align: left;
-}
-
-.knapsack-card:hover:not(:disabled) { border-color: var(--ink); }
-.knapsack-card[aria-pressed="true"] { border-color: #487766; background: #d5eadc; }
-.knapsack-card:disabled { cursor: not-allowed; opacity: 0.65; }
-
+.knapsack-dashboard { grid-area: dashboard; }
+.knapsack-options { grid-area: options; }
+.knapsack-comparison { grid-area: comparison; }
+.knapsack-item { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 .knapsack-mark {
   display: grid;
-  min-height: clamp(4.5rem, 10vw, 5.8rem);
+  width: clamp(2.15rem, 5vw, 2.75rem);
+  aspect-ratio: 1;
   place-items: center;
-  border-radius: 0.45rem;
-  background: #f3cc67;
-  font: 700 1.35rem var(--display);
-  letter-spacing: 0.06em;
+  border-radius: 0.4rem;
+  background: var(--gold-wash);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
-
-.knapsack-card:nth-child(3n + 2) .knapsack-mark { background: #abd8bf; }
-.knapsack-card:nth-child(3n) .knapsack-mark { background: #f7a18e; }
-.knapsack-card > strong { font: 700 1.05rem var(--display); }
-
+.planning-list li:nth-child(3n + 2) .knapsack-mark { background: var(--sky); }
+.planning-list li:nth-child(3n) .knapsack-mark { background: var(--coral-wash); }
 .knapsack-values {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  justify-content: end;
+  gap: 0.1rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+.knapsack-values strong { color: var(--ink); }
+.knapsack-capacity { display: block; width: 100%; height: 0.65rem; accent-color: var(--lake); }
 
-.knapsack-values span {
-  padding: 0.25rem 0.4rem;
-  border-radius: 0.25rem;
-  background: #f0e7d4;
+@media (max-width: 54rem) {
+  .knapsack-layout { grid-template: "dashboard" auto "options" auto "comparison" auto / minmax(0, 1fr); row-gap: 1rem; }
+  .knapsack-dashboard {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--sand);
+  }
+  .knapsack-item { scroll-margin-top: 11rem; }
 }
-
-.knapsack-selection {
-  margin-top: auto;
-  padding-top: 0.4rem;
-  border-top: 1px solid #173f4230;
-  color: #365d60;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.knapsack-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1.4rem 0;
-}
-
-.knapsack-compare { background: #f7a18e; }
-.knapsack-reset { background: var(--paper); }
-
-.knapsack-banner {
-  margin-bottom: 0.85rem;
-  padding: 0.85rem;
-  border-radius: 0.5rem;
-  background: #f8dda0;
-}
-
-.knapsack-banner.optimal { background: #d5eadc; }
-.knapsack-banner p { margin: 0.45rem 0 0; color: #365d60; }
-.knapsack-result h3 { margin: 1rem 0 0.6rem; }
-
-.knapsack-optimal-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.knapsack-optimal-items li {
-  padding: 0.3rem 0.55rem;
-  border-radius: 0.35rem;
-  background: #f0e7d4;
-  font-size: 0.85rem;
-}
-
-@media (max-width: 50rem) {
-  .knapsack-instructions,
-  .knapsack-dashboard { grid-template-columns: 1fr; }
-  .knapsack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 35rem) {
-  .epcot-knapsack { width: calc(100% - 1.75rem); }
-  .knapsack-instructions ol { grid-template-columns: 1fr; }
+@media (max-width: 32rem) {
+  .knapsack-item { gap: 0.4rem; }
+  .knapsack-values { display: grid; justify-items: end; }
 }

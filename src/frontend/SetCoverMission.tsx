@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { setCoverFuerzaBruta, type Conjuntos } from '../SetCover/setcover'
+import './planning-missions.css'
 import './set-cover-mission.css'
 
 const experiences = [
-  { id: 1, name: 'Ver una exhibición', label: 'Exhibición', mark: 'EX' },
-  { id: 2, name: 'Disfrutar de un jardín', label: 'Jardín', mark: 'JR' },
-  { id: 3, name: 'Explorar un pabellón', label: 'Pabellón', mark: 'PB' },
-  { id: 4, name: 'Subir a una atracción', label: 'Atracción', mark: 'AT' },
-  { id: 5, name: 'Descubrir otra cultura', label: 'Cultura', mark: 'CL' },
-  { id: 6, name: 'Conocer vida marina', label: 'Vida marina', mark: 'VM' },
+  { id: 1, name: 'Ver una exhibición', label: 'Exhibición' },
+  { id: 2, name: 'Disfrutar de un jardín', label: 'Jardín' },
+  { id: 3, name: 'Explorar un pabellón', label: 'Pabellón' },
+  { id: 4, name: 'Subir a una atracción', label: 'Atracción' },
+  { id: 5, name: 'Descubrir otra cultura', label: 'Cultura' },
+  { id: 6, name: 'Conocer vida marina', label: 'Vida marina' },
 ]
 
 // Marker positions are percentages of the current EPCOT map image.
@@ -35,6 +36,7 @@ export default function SetCoverMission({ mapImage, onBack }: { mapImage: string
   const [goals, setGoals] = useState<number[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [optimum, setOptimum] = useState<string[] | null>()
+  const resultHeading = useRef<HTMLHeadingElement>(null)
   const covered = new Set(selected.flatMap((id) => [...sets[id]]))
   const missing = goals.filter((id) => !covered.has(id))
   const unavailable = goals.filter((id) => !available.has(id))
@@ -56,31 +58,36 @@ export default function SetCoverMission({ mapImage, onBack }: { mapImage: string
     setOptimum(undefined)
   }
 
+  function compare() {
+    setOptimum(setCoverFuerzaBruta(goals, sets))
+    requestAnimationFrame(() => resultHeading.current?.focus())
+  }
+
   return (
     <main className="epcot-screen">
-      <section className="epcot-cover" aria-labelledby="cover-title">
-        <button autoFocus className="epcot-back" type="button" onClick={onBack}>
+      <section className="epcot-planning epcot-cover" aria-labelledby="cover-title">
+        <button autoFocus className="planning-back" type="button" onClick={onBack}>
           <span aria-hidden="true">←</span> Regresar al menú
         </button>
-        <header className="cover-heading">
-          <span className="cover-kicker">Set Cover · Fuerza bruta</span>
-          <h1 id="cover-title">Vive más experiencias con menos paradas</h1>
+        <header className="planning-heading">
+          <span className="planning-kicker">Set Cover · Fuerza bruta</span>
+          <h1 id="cover-title">Vive más con menos paradas</h1>
           <p>Encuentra el menor número de lugares de EPCOT que cubran tu lista de experiencias.</p>
         </header>
 
-        <section className="cover-panel cover-instructions" aria-labelledby="cover-how-to">
-          <h2 id="cover-how-to">Cómo jugar</h2>
+        <details className="planning-help">
+          <summary>Cómo jugar</summary>
           <ol>
             <li>Elige al menos una experiencia.</li>
             <li>Añade lugares desde las tarjetas o tocando el mapa.</li>
             <li>Compara tus paradas con el mínimo que calcula el algoritmo.</li>
           </ol>
-        </section>
+        </details>
 
-        <section className="cover-panel" aria-labelledby="cover-goals-title">
+        <section aria-labelledby="cover-goals-title">
           <h2 id="cover-goals-title">¿Qué quieres vivir en EPCOT?</h2>
           <div className="cover-goals">
-            {experiences.map(({ id, name, mark }) => {
+            {experiences.map(({ id, name }) => {
               const chosen = goals.includes(id)
               const isCovered = covered.has(id)
 
@@ -92,21 +99,24 @@ export default function SetCoverMission({ mapImage, onBack }: { mapImage: string
                   aria-pressed={chosen}
                   onClick={() => toggleGoal(id)}
                 >
-                  <span className="cover-goal-mark" aria-hidden="true">{mark}</span>
-                  <strong>{name}</strong>
-                  <small>{chosen ? (isCovered ? '✓ Cubierta' : '○ Falta cubrir') : 'Toca para incluir'}</small>
+                  <span className="planning-indicator" aria-hidden="true">{chosen ? (isCovered ? '✓' : '●') : '+'}</span>
+                  <span><strong>{name}</strong>{chosen && <small>{isCovered ? 'Cubierta' : 'Pendiente'}</small>}</span>
                 </button>
               )
             })}
           </div>
-          {goals.length === 0 && <p>Elige al menos una experiencia antes de calcular.</p>}
+          <p role="status">{goals.length === 0 ? 'Elige al menos una experiencia para empezar.' : missing.length > 0
+            ? `Faltan por cubrir: ${missing.map((id) => labels.get(id)).join(', ')}.`
+            : 'Todas tus experiencias están cubiertas.'}</p>
         </section>
 
-        <div className="cover-workspace">
-          <section className="cover-panel" aria-labelledby="cover-map-title">
+        <div className="planning-layout cover-workspace">
+          <section aria-labelledby="cover-map-title">
             <h2 id="cover-map-title">Mapa de EPCOT</h2>
+            <p>Toca un marcador para elegir o quitar una parada.</p>
+            <a className="cover-list-link" href="#cover-places-title">Ir a la lista de paradas ↓</a>
             <div className="cover-map">
-              <img src={mapImage} alt="Mapa de EPCOT con las paradas seleccionables" />
+              <img src={mapImage} width="1163" height="1352" alt="Mapa de EPCOT con las paradas seleccionables" />
               {places.map(({ id, name, x, y }, index) => (
                 <button
                   className="cover-marker"
@@ -121,87 +131,62 @@ export default function SetCoverMission({ mapImage, onBack }: { mapImage: string
                 </button>
               ))}
             </div>
-            <p className="cover-map-help">Los números del mapa corresponden a las tarjetas de lugares.</p>
           </section>
 
-          <section className="cover-panel cover-totals" aria-labelledby="cover-status-title">
-            <h2 id="cover-status-title">Estado de cobertura</h2>
-            <div aria-live="polite">
-              <dl className="cover-stats">
-                <div><dt>Experiencias elegidas</dt><dd>{goals.length}</dd></div>
-                <div><dt>Cubiertas</dt><dd>{goals.length - missing.length}/{goals.length}</dd></div>
-                <div><dt>Paradas elegidas</dt><dd>{selected.length}</dd></div>
-              </dl>
-              {goals.length === 0 ? <p>Aún no elegiste experiencias.</p> : (
-                <ul className="cover-status-list">
-                  {goals.map((id) => (
-                    <li className={covered.has(id) ? 'covered' : ''} key={id}>
-                      {labels.get(id)} · {covered.has(id) ? 'Cubierta' : 'Pendiente'}
-                    </li>
-                  ))}
-                </ul>
-              )}
+          <section aria-labelledby="cover-places-title">
+            <h2 id="cover-places-title">Paradas disponibles</h2>
+            <dl className="planning-metrics cover-stats" aria-live="polite">
+              <div><dt>Experiencias cubiertas</dt><dd>{goals.length - missing.length} <small> / {goals.length}</small></dd></div>
+              <div><dt>Paradas elegidas</dt><dd>{selected.length}</dd></div>
+            </dl>
+            <ul className="planning-list">
+              {places.map(({ id, name, area, covers }, index) => {
+                const chosen = selected.includes(id)
+                return (
+                  <li key={id}>
+                    <button className="planning-row cover-place" type="button" aria-pressed={chosen} onClick={() => togglePlace(id)}>
+                      <span className="cover-place-number" aria-hidden="true">{index + 1}</span>
+                      <span>
+                        <small>{area}</small>
+                        <strong>{name}</strong>
+                        <small>{covers.map((goal) => labels.get(goal)).join(' · ')}</small>
+                      </span>
+                      <span className="planning-indicator" aria-hidden="true">{chosen ? '✓' : '+'}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="planning-actions">
+              <button className="epcot-back planning-primary cover-calculate" type="button" disabled={goals.length === 0} onClick={compare}>
+                Encontrar el mínimo de paradas
+              </button>
+              {(goals.length > 0 || selected.length > 0) && <button className="epcot-back" type="button" onClick={reset}>Reiniciar</button>}
             </div>
-          </section>
-        </div>
-
-        <section className="cover-places" aria-labelledby="cover-places-title">
-          <h2 id="cover-places-title">Paradas disponibles</h2>
-          <div className="cover-place-grid">
-            {places.map(({ id, name, area, covers }, index) => {
-              const chosen = selected.includes(id)
-
-              return (
-                <button className="cover-place" key={id} type="button" aria-pressed={chosen} onClick={() => togglePlace(id)}>
-                  <span className="cover-place-top">
-                    <span className="cover-place-number">{index + 1}</span>
-                    <span className="cover-kicker">{area}</span>
-                  </span>
-                  <strong>{name}</strong>
-                  <span className="cover-tags">{covers.map((goal) => <span key={goal}>{labels.get(goal)}</span>)}</span>
-                  <span className="cover-place-action">{chosen ? '✓ Parada elegida · Quitar' : '+ Elegir esta parada'}</span>
-                </button>
-              )
-            })}
-          </div>
-        </section>
-
-        <div className="cover-actions">
-          <button
-            className="epcot-back cover-calculate"
-            type="button"
-            disabled={goals.length === 0}
-            onClick={() => setOptimum(setCoverFuerzaBruta(goals, sets))}
-          >
-            Encontrar el mínimo de paradas
-          </button>
-          <button className="epcot-back cover-reset" type="button" onClick={reset}>Reiniciar</button>
-        </div>
-
-        {optimum !== undefined && (
-          <section className="cover-panel" aria-label="Resultado de Set Cover">
-            <div className={won ? 'cover-result covered' : 'cover-result'} role="status">
-              {optimum ? (
-                <>
-                  <h2>{won ? '¡Encontraste el mínimo de paradas!' : missing.length ? 'Tu selección todavía no cubre toda la lista' : 'Puedes cubrir tu lista con menos paradas'}</h2>
-                  <p>Elegiste {selected.length} {selected.length === 1 ? 'parada' : 'paradas'}. El mínimo exacto es {optimum.length}.</p>
-                  {missing.length > 0 && <p>Aún faltan: {missing.map((id) => labels.get(id)).join(', ')}.</p>}
-                </>
-              ) : (
-                <>
-                  <h2>Las paradas disponibles no cubren toda tu lista</h2>
-                  <p>Faltan opciones para: {unavailable.map((id) => labels.get(id)).join(', ')}.</p>
-                </>
-              )}
-            </div>
-            {optimum && (
-              <>
-                <h3>Una cobertura mínima</h3>
-                <ul className="cover-tags">{optimum.map((id) => <li key={id}>{placeNames.get(id)}</li>)}</ul>
-              </>
+            {optimum !== undefined && (
+              <div className={won ? 'planning-result optimal' : 'planning-result'}>
+                <h3 id="cover-result-title" tabIndex={-1} ref={resultHeading}>
+                  {optimum === null ? 'La lista no se puede cubrir'
+                    : won ? 'Encontraste el mínimo de paradas'
+                      : missing.length ? 'Todavía faltan experiencias' : 'Puedes hacer menos paradas'}
+                </h3>
+                {optimum ? (
+                  <>
+                    <p role="status">{missing.length === 0 ? 'Tu ruta cubre todas tus experiencias.' : `Aún faltan: ${missing.map((id) => labels.get(id)).join(', ')}.`}</p>
+                    <dl className="planning-metrics">
+                      <div><dt>Tus paradas</dt><dd>{selected.length}</dd></div>
+                      <div><dt>Mínimo exacto</dt><dd>{optimum.length}</dd></div>
+                    </dl>
+                    <details open>
+                      <summary>Una cobertura mínima</summary>
+                      <ul className="planning-result-list">{optimum.map((id) => <li key={id}>{placeNames.get(id)}</li>)}</ul>
+                    </details>
+                  </>
+                ) : <p role="status">Faltan opciones para: {unavailable.map((id) => labels.get(id)).join(', ')}.</p>}
+              </div>
             )}
           </section>
-        )}
+        </div>
       </section>
     </main>
   )

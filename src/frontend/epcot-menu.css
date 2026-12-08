@@ -1,17 +1,41 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,700&display=swap');
 
 main.epcot-screen {
-  --ink: #173f42;
-  --paper: #fffaf0;
-  --sand: #f7f0df;
-  --gold: #f4bf48;
+  --ink: #153d3d;
+  --muted: #405e57;
+  --paper: #fffcf3;
+  --sand: #fff8e7;
+  --neutral: #f5ead5;
+  --line: #d8caad;
+  --control-border: #78866d;
+  --gold: #f7c34d;
+  --gold-hover: #edb331;
+  --gold-wash: #ffedb6;
+  --gold-ink: #805000;
+  --coral: #b74836;
+  --coral-ink: #9f3a30;
+  --coral-wash: #fce3d8;
+  --lake: #166383;
+  --lake-deep: #104e69;
+  --sky: #ddeef9;
+  --pine: #31644c;
+  --mint: #c5e4d5;
+  --mint-wash: #e1f1e5;
+  --plum: #694080;
+  --plum-wash: #f2e5f6;
+  --sunlight: #f7c34d40;
+  --reflection: #ddeef9a8;
+  --shadow: 0 8px 24px #57381916;
   --display: "Fraunces", Georgia, serif;
   min-height: 100dvh;
   max-width: none;
   margin: 0;
   padding: 0;
   color: var(--ink);
-  background: radial-gradient(#d8cdb7 0.75px, transparent 0.75px) 0 0 / 18px 18px, var(--sand);
+  background:
+    radial-gradient(ellipse 36rem 24rem at 2% 3rem, var(--sunlight), transparent 100%),
+    radial-gradient(ellipse 36rem 24rem at 98% 0%, var(--reflection), transparent 100%),
+    var(--sand);
   font-family: "DM Sans", system-ui, sans-serif;
 }
 
@@ -25,204 +49,185 @@ main.epcot-screen {
   cursor: pointer;
 }
 
-.epcot-screen :is(button, a):focus-visible {
-  outline: 3px solid #176f89;
+.epcot-screen :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--lake);
   outline-offset: 4px;
+}
+
+main.epcot-home {
+  --sunlight: #f7c34d66;
+  --reflection: #c5e4d599;
+}
+
+.epcot-header,
+.epcot-home-layout {
+  width: min(71rem, calc(100% - clamp(2.25rem, 8vw, 7rem)));
+  margin-inline: auto;
 }
 
 .epcot-header {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 1rem max(1.5rem, calc((100% - 72rem) / 2));
-  border-bottom: 1px solid #ded2bf;
-  background: var(--paper);
-  font: 600 1.1rem var(--display);
+  gap: 0.6rem;
+  padding: 1.25rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.epcot-mark {
-  display: grid;
-  width: 2.45rem;
-  height: 2.45rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--gold);
-  font-size: 1.4rem;
-}
-
-.epcot-hero {
-  position: relative;
-  color: var(--paper);
-  background: var(--ink);
-}
-
-.epcot-hero::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 0.5rem;
-  background: repeating-linear-gradient(90deg, transparent 0 1.2rem, var(--sand) 1.2rem 2rem);
+.epcot-header::before,
+.epcot-map-figure figcaption::after {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: 0 0 auto;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  background: var(--gold-ink);
   content: "";
 }
 
-.epcot-hero-inner {
+.epcot-home-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2.5rem, 7vw, 6rem);
-  width: min(72rem, calc(100% - 3rem));
-  margin: 0 auto;
-  padding: clamp(3rem, 6vw, 5rem) 0;
+  grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 0.82fr);
+  grid-template-areas: "intro map" "missions map";
+  align-items: start;
+  column-gap: clamp(2rem, 7vw, 6rem);
+  row-gap: clamp(1.65rem, 3.4vw, 2.65rem);
+  padding: clamp(2rem, 5.5vw, 4.75rem) 0 3rem;
 }
 
+.epcot-intro { grid-area: intro; }
 .epcot-intro h1 {
-  max-width: 8ch;
   margin: 0;
-  font: 700 clamp(3.6rem, 8vw, 7.25rem)/0.92 var(--display);
-  letter-spacing: -0.055em;
+  font: 700 clamp(3.1rem, 7.5vw, 6.5rem)/0.96 var(--display);
+  letter-spacing: -0.06em;
 }
-
-.epcot-intro h1 em {
-  display: block;
-  color: var(--gold);
-}
-
+.epcot-intro h1 em { color: var(--coral); }
 .epcot-intro p {
-  max-width: 29rem;
-  margin: 1.5rem 0;
-  color: #deece7;
+  max-width: 31ch;
+  margin: 0.95rem 0 0;
+  color: var(--muted);
   font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.5;
 }
 
-.epcot-cta,
 .epcot-back {
+  --button-fill: var(--paper);
+  --button-hover: var(--neutral);
   display: inline-flex;
   min-height: 2.85rem;
   align-items: center;
   gap: 0.85rem;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--control-border);
   border-radius: 0.45rem;
-  background: var(--gold);
+  background: var(--button-fill);
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
 }
+.epcot-back:hover:not(:disabled) { background: var(--button-hover); }
 
-.epcot-cta {
-  border-color: var(--paper);
-  box-shadow: 3px 3px var(--paper);
+.epcot-missions { grid-area: missions; }
+.epcot-missions h2 {
+  margin: 0 0 0.9rem;
+  font: 700 clamp(1.45rem, 3vw, 2rem)/1.1 var(--display);
 }
-
-.epcot-hero :is(button, a):focus-visible {
-  outline-color: var(--paper);
+.epcot-mission-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
 }
-
-.epcot-map {
-  position: relative;
+.epcot-mission-list li { border-bottom: 1px solid var(--line); }
+.epcot-mission {
+  --mission-color: var(--coral-ink);
+  --mission-tint: var(--coral-wash);
   display: grid;
-  width: min(100%, 29rem);
-  justify-self: center;
-  padding: 0.55rem 0.55rem 0;
-  border: 1px solid #d9cdb5;
-  background: var(--paper);
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 0.4rem 0.9rem 0.7rem;
+  border: 0;
+  border-inline-start: 3px solid var(--mission-color);
+  background: transparent;
   color: var(--ink);
-  box-shadow: 10px 12px #09292b;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+#epcot-mission-knapsack { --mission-color: var(--gold-ink); --mission-tint: var(--gold-wash); }
+#epcot-mission-cover { --mission-color: var(--pine); --mission-tint: var(--mint-wash); }
+.epcot-mission:hover,
+.epcot-mission:focus-visible { background: var(--mission-tint); }
+.epcot-mission-label {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--mission-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.epcot-mission strong {
+  display: block;
+  font: 700 clamp(1.2rem, 2.5vw, 1.65rem)/1.1 var(--display);
+}
+.epcot-mission-description {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.91rem;
+  line-height: 1.4;
+}
+.epcot-mission-arrow {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mission-tint);
+  color: var(--mission-color);
+  font-size: 1.25rem;
+}
+.epcot-mission:hover .epcot-mission-arrow { background: var(--mission-color); color: var(--paper); }
+
+.epcot-map-figure {
+  grid-area: map;
+  width: min(100%, 29.5rem);
+  justify-self: end;
+  margin: 0;
+}
+.epcot-map-figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.epcot-map {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--sky);
+  color: var(--ink);
+  box-shadow: var(--shadow);
   text-align: left;
 }
-
-.epcot-map::before {
-  position: absolute;
-  inset: -0.65rem auto auto calc(50% - 2.75rem);
-  width: 5.5rem;
-  height: 1.35rem;
-  transform: rotate(-4deg);
-  background: #f4bf48e6;
-  content: "";
-}
-
-.epcot-map img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
+.epcot-map img { display: block; width: 100%; height: auto; }
 .epcot-map > span {
   display: flex;
   justify-content: space-between;
-  padding: 0.55rem 0.2rem;
+  padding: 0.7rem 0.95rem;
   font-size: 0.9rem;
   font-weight: 700;
 }
-
-.epcot-missions {
-  width: min(72rem, calc(100% - 3rem));
-  margin: 0 auto;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
-}
-
-.epcot-missions h2 {
-  margin: 0 0 1.45rem;
-  font: 700 clamp(2rem, 4vw, 3.1rem)/1.05 var(--display);
-  letter-spacing: -0.035em;
-}
-
-.epcot-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.2rem;
-}
-
-.epcot-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding: clamp(1.1rem, 2.5vw, 1.65rem);
-  border: 1px solid #24505355;
-  border-radius: 0.85rem;
-  color: var(--ink);
-  box-shadow: 0 5px #173f421a;
-  text-align: left;
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-.epcot-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px #173f421a;
-}
-
-.epcot-card-tsp { background: #f7a18e; }
-.epcot-card-knapsack { background: #f3cc67; }
-.epcot-card-cover { background: #abd8bf; }
-
-.epcot-card-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-}
-
-.epcot-card-symbol {
-  margin: 0.3rem 0;
-  font: 600 3.2rem/1 var(--display);
-}
-
-.epcot-card strong {
-  font: 700 clamp(1.4rem, 2.4vw, 1.85rem)/1.08 var(--display);
-}
-
-.epcot-card-description {
-  margin: 0.55rem 0 1.25rem;
-}
-
-.epcot-card-action {
-  display: flex;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 0.7rem;
-  border-top: 1px solid #173f4255;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
+.epcot-map:hover > span { background: var(--gold-wash); }
 
 .epcot-map-dialog {
   width: min(95vw, 35rem);
@@ -233,21 +238,18 @@ main.epcot-screen {
   background: var(--paper);
 }
 
-.epcot-map-dialog::backdrop { background: #09292be0; }
+.epcot-map-dialog::backdrop { background: #102f34d9; }
 .epcot-map-dialog form { margin-bottom: 0.65rem; text-align: right; }
 .epcot-map-dialog img { display: block; width: 100%; height: auto; }
 
-.epcot-empty .epcot-back {
-  margin: 1.5rem;
-}
-
-@media (max-width: 44rem) {
-  .epcot-hero-inner,
-  .epcot-cards {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 46rem) {
+  .epcot-home-layout {
+    grid-template: auto / minmax(0, 1fr);
+    grid-template-areas: "intro" "missions" "map";
   }
+  .epcot-map-figure { justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .epcot-card { transition: none; }
+  .epcot-mission { transition: none; }
 }

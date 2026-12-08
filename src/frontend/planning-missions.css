@@ -1,0 +1,125 @@
+.epcot-planning {
+  width: min(74rem, calc(100% - clamp(2.25rem, 8vw, 7rem)));
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) 0 4rem;
+}
+
+.planning-back {
+  min-height: 2.65rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+.planning-back:hover { text-decoration: underline; }
+.planning-heading { padding-top: 0.9rem; }
+.planning-kicker {
+  color: var(--planning-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.planning-heading h1 {
+  margin: 0.15rem 0 0;
+  font: 700 clamp(2.5rem, 6vw, 4.8rem)/1 var(--display);
+  letter-spacing: -0.055em;
+}
+.epcot-planning :is(h2, h3) { margin: 0; font: 700 clamp(1.3rem, 2.4vw, 1.85rem)/1.12 var(--display); }
+.epcot-planning p { margin: 0.55rem 0 0; color: var(--muted); }
+.planning-heading p { font-size: 1.04rem; }
+
+.planning-help {
+  margin: 0.75rem 0 1.55rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.epcot-planning summary {
+  width: fit-content;
+  padding-block: 0.3rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.planning-help ol { margin: 0.45rem 0; padding-left: 1.35rem; }
+
+.planning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
+  align-items: start;
+  gap: clamp(1.4rem, 4vw, 3.4rem);
+}
+.planning-layout > * { min-width: 0; }
+.planning-list {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.planning-row {
+  display: grid;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.45rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.planning-row strong { display: block; }
+.planning-row small { display: block; color: var(--muted); }
+.planning-row[aria-pressed="true"] { background: var(--mint-wash); box-shadow: inset 3px 0 var(--pine); }
+.planning-row:hover:not(:disabled, [aria-pressed="true"]) { background: var(--planning-tint); }
+.planning-row:disabled { cursor: not-allowed; opacity: 0.7; }
+.planning-indicator {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  font-weight: 700;
+}
+[aria-pressed="true"] > .planning-indicator { border-color: var(--pine); background: var(--pine); color: var(--paper); }
+
+.planning-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem clamp(0.75rem, 2vw, 1.3rem);
+  margin: 0.85rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.planning-metrics > div + div { padding-inline-start: clamp(0.75rem, 2vw, 1.3rem); border-inline-start: 1px solid var(--line); }
+.planning-metrics dt { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.planning-metrics dd { margin: 0.15rem 0 0; font: 700 clamp(1.12rem, 2.3vw, 1.7rem)/1.15 var(--display); }
+.planning-metrics dd small { color: var(--muted); font: 600 0.85rem "DM Sans", system-ui, sans-serif; }
+.planning-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0; }
+.epcot-back.planning-primary {
+  --button-fill: var(--gold);
+  --button-hover: var(--gold-hover);
+  border-color: var(--gold-ink);
+}
+.planning-primary:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.planning-result {
+  margin-top: 1.1rem;
+  padding: clamp(0.9rem, 2vw, 1.4rem);
+  border-inline-start: 3px solid var(--gold-ink);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--gold-wash);
+}
+.planning-result.optimal { border-color: var(--pine); background: var(--mint-wash); }
+.planning-result details { padding-top: 0.45rem; border-top: 1px solid var(--line); }
+.planning-result details p { margin-top: 0.2rem; font-size: 0.86rem; }
+.planning-result-list { margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.9rem; }
+
+@media (max-width: 54rem) {
+  .planning-layout { grid-template-columns: minmax(0, 1fr); }
+}
