@@ -1,3 +1,4 @@
+
 export type Conjuntos = Record<string, Set<number>>;
 
 function* combinaciones(
@@ -15,7 +16,7 @@ function* combinaciones(
     }
 }
 
-export function setCoverFuerzaBruta(universo: number[], conjuntos: Conjuntos): string[] | null {
+export function setCover(universo: number[], conjuntos: Conjuntos): string[] | null {
     const nombres = Object.keys(conjuntos);
     for (let k = 1; k <= nombres.length; k++) {
         for (const combo of combinaciones(nombres, k)) {
@@ -25,3 +26,5 @@ export function setCoverFuerzaBruta(universo: number[], conjuntos: Conjuntos): s
     }
     return null;
 }
+
+export default setCover

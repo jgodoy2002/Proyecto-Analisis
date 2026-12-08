@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import {
-  setCoverFuerzaBruta,
+  setCover,
   type Conjuntos
 } from "../SetCover/setcover";
 
@@ -32,7 +32,7 @@ function SetCover() {
     try {
       setError(null);
 
-      const solucion = setCoverFuerzaBruta(
+      const solucion = setCover(
         universo,
         conjuntos
       );
