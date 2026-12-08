@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import KnapsackMission from './KnapsackMission'
+import SetCoverMission from './SetCoverMission'
 import './epcot-menu.css'
 
 const mapImage = `${import.meta.env.BASE_URL}epcot-map.jpg`
@@ -42,6 +43,10 @@ export default function EpcotMenu() {
 
     if (activeMission === 'knapsack') {
       return <KnapsackMission onBack={returnToMenu} />
+    }
+
+    if (activeMission === 'cover') {
+      return <SetCoverMission mapImage={mapImage} onBack={returnToMenu} />
     }
 
     return (
