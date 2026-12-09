@@ -3,15 +3,143 @@
   --planning-tint: var(--gold-wash);
 }
 
-.knapsack-layout {
-  grid-template-areas: "options dashboard" "options comparison";
-  grid-template-rows: auto 1fr;
-  row-gap: 0.4rem;
+.knapsack-config-grid {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.5fr);
+  gap: clamp(1rem, 2.5vw, 1.8rem);
+  margin: 1.2rem 0 1.8rem;
 }
-.knapsack-dashboard { grid-area: dashboard; }
-.knapsack-options { grid-area: options; }
-.knapsack-comparison { grid-area: comparison; }
-.knapsack-item { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+
+.knapsack-capacity-panel,
+.knapsack-add-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.45rem);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--paper);
+}
+
+.knapsack-capacity-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.knapsack-capacity-panel h2,
+.knapsack-add-panel h2 {
+  margin-top: 0.25rem;
+}
+
+.knapsack-capacity-panel p,
+.knapsack-add-panel p {
+  font-size: 0.9rem;
+}
+
+.knapsack-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.knapsack-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.35rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.knapsack-field input:focus-visible,
+.knapsack-remove:focus-visible {
+  outline: 3px solid var(--lake);
+  outline-offset: 2px;
+}
+
+.knapsack-field small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.knapsack-add-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(6rem, 0.7fr)
+    minmax(6rem, 0.7fr)
+    auto;
+  align-items: end;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+
+.knapsack-add-button {
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+
+.knapsack-layout {
+  grid-template-areas:
+    "options dashboard"
+    "options comparison";
+  grid-template-rows: auto 1fr;
+  row-gap: 1rem;
+}
+
+.knapsack-dashboard {
+  grid-area: dashboard;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--sand);
+}
+
+.knapsack-options {
+  grid-area: options;
+}
+
+.knapsack-comparison {
+  grid-area: comparison;
+  min-width: 0;
+}
+
+.knapsack-section-heading,
+.knapsack-comparison-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.knapsack-count,
+.knapsack-problem-size {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.knapsack-editable-list {
+  margin-top: 0.75rem;
+}
+
+.knapsack-item {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.knapsack-editable-item {
+  min-height: 3.8rem;
+}
+
 .knapsack-mark {
   display: grid;
   width: clamp(2.15rem, 5vw, 2.75rem);
@@ -22,34 +150,304 @@
   font-size: 0.75rem;
   font-weight: 700;
 }
-.planning-list li:nth-child(3n + 2) .knapsack-mark { background: var(--sky); }
-.planning-list li:nth-child(3n) .knapsack-mark { background: var(--coral-wash); }
-.knapsack-values {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: end;
-  gap: 0.1rem 0.6rem;
-  color: var(--muted);
-  font-size: 0.84rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+
+.planning-list li:nth-child(3n + 2) .knapsack-mark {
+  background: var(--sky);
 }
-.knapsack-values strong { color: var(--ink); }
-.knapsack-capacity { display: block; width: 100%; height: 0.65rem; accent-color: var(--lake); }
+
+.planning-list li:nth-child(3n) .knapsack-mark {
+  background: var(--coral-wash);
+}
+
+.knapsack-item-name {
+  min-width: 0;
+}
+
+.knapsack-item-name strong {
+  overflow-wrap: anywhere;
+}
+
+.knapsack-item-name small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.knapsack-remove {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.knapsack-remove:hover {
+  border-color: var(--coral-wash);
+  color: var(--ink);
+  background: var(--coral-wash);
+}
+
+.knapsack-list-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.65rem;
+}
+
+.knapsack-list-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.knapsack-empty-list,
+.knapsack-empty-result {
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.45rem;
+}
+
+.knapsack-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.knapsack-stats > div + div {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.knapsack-stats dd {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+}
+
+.knapsack-run-actions {
+  margin: 0.8rem 0;
+}
+
+.knapsack-run-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.knapsack-integration-note {
+  padding: 0.65rem 0.8rem;
+  border-inline-start: 3px solid var(--gold-ink);
+  background: var(--gold-wash);
+  font-size: 0.84rem;
+}
+
+.knapsack-run-message {
+  font-size: 0.85rem;
+}
+
+.knapsack-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.knapsack-results-grid > div {
+  min-width: 0;
+}
+
+.knapsack-result-label {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font: 700 0.8rem/1.3 var(--sans);
+}
+
+.knapsack-solver-card {
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(0.8rem, 1.8vw, 1.1rem);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--paper);
+}
+
+.knapsack-solver-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.knapsack-solver-heading h3,
+.knapsack-solver-card > h3 {
+  font-size: 1rem;
+}
+
+.knapsack-solver-size {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.knapsack-result-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.knapsack-result-metrics > div + div {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.knapsack-result-metrics dd {
+  font-size: clamp(0.95rem, 1.7vw, 1.25rem);
+  overflow-wrap: anywhere;
+}
+
+.knapsack-solver-card details {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.knapsack-solver-card details p {
+  font-size: 0.82rem;
+}
+
+.knapsack-fit-status {
+  font-size: 0.8rem;
+}
+
+.knapsack-pending-card {
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.7rem;
+  background: var(--sand);
+}
+
+.knapsack-pending-card p {
+  font-size: 0.85rem;
+}
+
+.knapsack-pending-tag {
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: var(--gold-wash);
+  color: var(--gold-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.knapsack-error {
+  color: var(--coral-ink) !important;
+  font-size: 0.85rem;
+}
+
+.knapsack-consistency {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.45rem;
+  background: var(--mint-wash);
+}
+
+.knapsack-consistency h3 {
+  font-size: 1rem;
+}
+
+.knapsack-consistency p {
+  font-size: 0.85rem;
+}
+
+.knapsack-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 @media (max-width: 54rem) {
-  .knapsack-layout { grid-template: "dashboard" auto "options" auto "comparison" auto / minmax(0, 1fr); row-gap: 1rem; }
-  .knapsack-dashboard {
-    position: sticky;
-    z-index: 2;
-    top: 0;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--line);
-    background: var(--sand);
+  .knapsack-config-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .knapsack-item { scroll-margin-top: 11rem; }
+
+  .knapsack-add-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .knapsack-name-field {
+    grid-column: 1 / -1;
+  }
+
+  .knapsack-add-button {
+    justify-self: start;
+  }
+
+  .knapsack-layout {
+    grid-template:
+      "dashboard" auto
+      "options" auto
+      "comparison" auto / minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+
+  .knapsack-dashboard {
+    position: static;
+  }
+
+  .knapsack-item {
+    scroll-margin-top: 1rem;
+  }
 }
-@media (max-width: 32rem) {
-  .knapsack-item { gap: 0.4rem; }
-  .knapsack-values { display: grid; justify-items: end; }
+
+@media (max-width: 36rem) {
+  .knapsack-add-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .knapsack-name-field {
+    grid-column: auto;
+  }
+
+  .knapsack-add-button {
+    width: 100%;
+  }
+
+  .knapsack-results-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .knapsack-section-heading,
+  .knapsack-comparison-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .knapsack-run-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .knapsack-run-actions button {
+    width: 100%;
+  }
+
+  .knapsack-item {
+    gap: 0.4rem;
+  }
+
+  .knapsack-remove {
+    padding-inline: 0.35rem;
+  }
+}
+
+.knapsack-speed-verdict {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink) !important;
+  font-weight: 700;
 }
