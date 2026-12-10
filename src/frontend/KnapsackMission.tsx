@@ -4,37 +4,27 @@ import {
   type Item,
   type KnapsackResult,
 } from "../assets/Knapsack/knapsack";
-
 import { measure } from "../shared/statistics";
 import type { Measurement } from "../shared/contracts";
+import { knapsackComunidad } from "../assets/Knapsack/knapsackcomunidad";
 
 import "./planning-missions.css";
 import "./knapsack-mission.css";
-import { knapsackComunidad } from "../assets/Knapsack/knapsackcomunidad";
-
-// ========================================
-// ARTÍCULOS DE EJEMPLO
-// ========================================
 
 const starterItems: Item[] = [
-  { id: 1, name: "Botella de agua", weightKg: 0.5, value: 90 },
-  { id: 2, name: "Cargador portátil", weightKg: 0.3, value: 100 },
-  { id: 3, name: "Cámara", weightKg: 1.2, value: 75 },
-  { id: 4, name: "Protector solar", weightKg: 0.2, value: 95 },
-  { id: 5, name: "Audífonos", weightKg: 0.2, value: 60 },
-  { id: 6, name: "Suéter", weightKg: 0.8, value: 70 },
-  { id: 7, name: "Snacks", weightKg: 0.4, value: 80 },
-  { id: 8, name: "Gorra", weightKg: 0.15, value: 65 },
+  { id: 1, name: "Botella de agua", weightKg: 1, value: 90 },
+  { id: 2, name: "Cargador portátil", weightKg: 1, value: 100 },
+  { id: 3, name: "Cámara", weightKg: 2, value: 75 },
+  { id: 4, name: "Protector solar", weightKg: 1, value: 95 },
+  { id: 5, name: "Audífonos", weightKg: 1, value: 60 },
+  { id: 6, name: "Suéter", weightKg: 2, value: 70 },
+  { id: 7, name: "Snacks", weightKg: 1, value: 80 },
+  { id: 8, name: "Gorra", weightKg: 1, value: 65 },
 ];
 
 const kilograms = new Intl.NumberFormat("es-HN", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 0,
 });
-
-// ========================================
-// TIPOS
-// ========================================
 
 export type KnapsackSolver = (
   items: Item[],
@@ -42,7 +32,6 @@ export type KnapsackSolver = (
 ) => KnapsackResult;
 
 type SolverMeasurement = Measurement<KnapsackResult>;
-
 type SolverKey = "own" | "community";
 
 interface Props {
@@ -50,17 +39,9 @@ interface Props {
   communitySolver?: KnapsackSolver;
 }
 
-// ========================================
-// FUNCIONES AUXILIARES
-// ========================================
-
 function formatTime(elapsedMs: number) {
   return `${elapsedMs.toFixed(4)} ms`;
 }
-
-// ========================================
-// COMPONENTE DE RESULTADOS
-// ========================================
 
 function SolverResult({
   title,
@@ -100,17 +81,14 @@ function SolverResult({
               <dt>Tiempo T(n)</dt>
               <dd>{formatTime(measurement.elapsedMs)}</dd>
             </div>
-
             <div>
               <dt>Utilidad total</dt>
               <dd>{measurement.result.totalUtility} pts</dd>
             </div>
-
             <div>
               <dt>Peso utilizado</dt>
               <dd>{kilograms.format(measurement.result.totalWeightKg)} kg</dd>
             </div>
-
             <div>
               <dt>Capacidad libre</dt>
               <dd>
@@ -150,22 +128,12 @@ function SolverResult({
   );
 }
 
-// ========================================
-// MISIÓN MOCHILA 0/1
-// ========================================
-
 export default function KnapsackMission({
   onBack,
   communitySolver = knapsackComunidad,
 }: Props) {
-  // --------------------------------------
-  // ESTADOS
-  // --------------------------------------
-
   const [items, setItems] = useState<Item[]>(starterItems);
-
   const [capacityKg, setCapacityKg] = useState("2");
-
   const [newName, setNewName] = useState("");
   const [newWeight, setNewWeight] = useState("");
   const [newUtility, setNewUtility] = useState("");
@@ -184,23 +152,13 @@ export default function KnapsackMission({
   const runningRef = useRef(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
 
-  // --------------------------------------
-  // VALIDACIÓN DE CAPACIDAD
-  // --------------------------------------
-
   const parsedCapacity = Number(capacityKg);
-
   const validCapacity =
     capacityKg.trim() !== "" &&
-    Number.isFinite(parsedCapacity) &&
-    parsedCapacity > 0 &&
-    /^\d+(\.\d{1,2})?$/.test(capacityKg);
+    Number.isInteger(parsedCapacity) &&
+    parsedCapacity > 0;
 
   const problemSize = items.length;
-
-  // --------------------------------------
-  // AGREGAR ARTÍCULO
-  // --------------------------------------
 
   function addItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -215,20 +173,17 @@ export default function KnapsackMission({
       return;
     }
 
-    // Validar peso
     if (
       newWeight.trim() === "" ||
-      !Number.isFinite(weightKg) ||
-      weightKg <= 0 ||
-      !/^\d+(\.\d{1,2})?$/.test(newWeight)
+      !Number.isInteger(weightKg) ||
+      weightKg <= 0
     ) {
       setFormError(
-        "El peso debe ser mayor que cero y tener máximo dos decimales. Ejemplo: 0.50 kg.",
+        "El peso debe ser un número entero mayor que cero. Ejemplo: 2 kg.",
       );
       return;
     }
 
-    // Validar utilidad entre 1 y 100
     if (
       newUtility.trim() === "" ||
       !Number.isInteger(value) ||
@@ -239,10 +194,8 @@ export default function KnapsackMission({
       return;
     }
 
-    // Generar identificador
     const nextId =
-      items.reduce((maxId: number, item: Item) => Math.max(maxId, item.id), 0) +
-      1;
+      items.reduce((maxId, item) => Math.max(maxId, item.id), 0) + 1;
 
     const newItem: Item = {
       id: nextId,
@@ -252,56 +205,29 @@ export default function KnapsackMission({
     };
 
     setItems((current) => [...current, newItem]);
-
     setNewName("");
     setNewWeight("");
     setNewUtility("");
-
-    setMeasurements({
-      own: null,
-      community: null,
-    });
+    setMeasurements({ own: null, community: null });
 
     setRunMessage(
       "Artículo agregado. Ejecuta nuevamente los algoritmos para comparar la nueva entrada.",
     );
   }
 
-  // --------------------------------------
-  // ELIMINAR ARTÍCULO
-  // --------------------------------------
-
   function removeItem(id: number) {
-    setItems((current) => current.filter((item: Item) => item.id !== id));
-
-    setMeasurements({
-      own: null,
-      community: null,
-    });
-
+    setItems((current) => current.filter((item) => item.id !== id));
+    setMeasurements({ own: null, community: null });
     setRunMessage(
       "La lista cambió. Ejecuta nuevamente los algoritmos para comparar la nueva entrada.",
     );
   }
 
-  // --------------------------------------
-  // VACIAR LISTA
-  // --------------------------------------
-
   function resetItems() {
     setItems([]);
-
-    setMeasurements({
-      own: null,
-      community: null,
-    });
-
+    setMeasurements({ own: null, community: null });
     setRunMessage("Lista vacía. Agrega artículos para comenzar.");
   }
-
-  // --------------------------------------
-  // EJECUTAR ALGORITMOS
-  // --------------------------------------
 
   async function runSelectedSolver(solver: SolverKey | "both") {
     if (runningRef.current) return;
@@ -309,9 +235,7 @@ export default function KnapsackMission({
     setFormError("");
 
     if (!validCapacity) {
-      setFormError(
-        "Ingresa una capacidad máxima mayor que cero y con máximo dos decimales.",
-      );
+      setFormError("Ingresa una capacidad máxima entera y mayor que cero.");
       return;
     }
 
@@ -324,20 +248,17 @@ export default function KnapsackMission({
 
     if ((solver === "community" || solver === "both") && !communitySolver) {
       setRunMessage(
-        "La implementación de la comunidad todavía no está conectada. El algoritmo propio sí está disponible.",
+        "La implementación de la comunidad todavía no está conectada.",
       );
-
       if (solver === "community") return;
     }
 
     runningRef.current = true;
     setIsRunning(true);
-
     setRunMessage(
       "Calculando con la misma lista de artículos y capacidad máxima...",
     );
 
-    // Permite mostrar el estado de ejecución
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => resolve()),
     );
@@ -347,12 +268,10 @@ export default function KnapsackMission({
       community: measurements.community,
     };
 
-    // Ejecutar algoritmo propio
     if (solver === "own" || solver === "both") {
       nextMeasurements.own = measure(() => knapsack(items, parsedCapacity));
     }
 
-    // Ejecutar algoritmo de la comunidad
     if ((solver === "community" || solver === "both") && communitySolver) {
       nextMeasurements.community = measure(() =>
         communitySolver(items, parsedCapacity),
@@ -363,7 +282,7 @@ export default function KnapsackMission({
 
     setRunMessage(
       solver === "both" && !communitySolver
-        ? "Resultado propio calculado. Falta conectar la función de la comunidad para completar la comparación."
+        ? "Resultado propio calculado. Falta conectar la función de la comunidad."
         : "Ejecución finalizada. Ambos algoritmos recibieron la misma entrada.",
     );
 
@@ -372,10 +291,6 @@ export default function KnapsackMission({
 
     requestAnimationFrame(() => resultHeading.current?.focus());
   }
-
-  // --------------------------------------
-  // COMPARACIÓN DE RESULTADOS
-  // --------------------------------------
 
   const ownResult =
     measurements.own?.status === "ok" ? measurements.own.result : null;
@@ -418,18 +333,12 @@ export default function KnapsackMission({
     }
   }
 
-  // ======================================
-  // INTERFAZ
-  // ======================================
-
   return (
     <main className="epcot-screen">
       <section
         className="epcot-planning epcot-knapsack"
         aria-labelledby="knapsack-title"
       >
-        {/* REGRESAR */}
-
         <button
           autoFocus
           className="planning-back"
@@ -439,25 +348,18 @@ export default function KnapsackMission({
           <span aria-hidden="true">←</span> Regresar al menú
         </button>
 
-        {/* ENCABEZADO */}
-
         <header className="planning-heading">
           <span className="planning-kicker">
             Mochila 0/1 · Programación dinámica
           </span>
-
           <h1 id="knapsack-title">Prepara tu mochila</h1>
-
           <p>
             Agrega los artículos de tu viaje y define cuánto peso puedes llevar.
           </p>
         </header>
 
-        {/* INSTRUCCIONES */}
-
         <details className="planning-help">
           <summary>Cómo jugar</summary>
-
           <ol>
             <li>Define la capacidad máxima de tu mochila en kilogramos.</li>
             <li>Agrega artículos indicando su peso y utilidad.</li>
@@ -469,67 +371,50 @@ export default function KnapsackMission({
           </ol>
         </details>
 
-        {/* CONFIGURACIÓN */}
-
         <div className="knapsack-config-grid">
-          {/* CAPACIDAD */}
-
           <section
             className="knapsack-capacity-panel"
             aria-labelledby="knapsack-capacity-title"
           >
             <div>
               <span className="planning-kicker">01 · Límite de carga</span>
-
               <h2 id="knapsack-capacity-title">Capacidad máxima</h2>
-
               <p>Elige el peso máximo permitido para tu mochila.</p>
             </div>
 
             <label className="knapsack-field knapsack-capacity-field">
               <span>Capacidad (kg)</span>
-
               <input
                 type="number"
-                min="0.01"
-                step="0.01"
-                inputMode="decimal"
+                min="1"
+                step="1"
+                inputMode="numeric"
                 value={capacityKg}
                 onChange={(event) => {
                   const nextValue = event.target.value;
-
-                  if (/^\d*\.?\d{0,2}$/.test(nextValue)) {
+                  if (/^\d*$/.test(nextValue)) {
                     setCapacityKg(nextValue);
-
-                    setMeasurements({
-                      own: null,
-                      community: null,
-                    });
+                    setMeasurements({ own: null, community: null });
                   }
                 }}
                 aria-describedby="knapsack-capacity-help"
               />
-
               <small id="knapsack-capacity-help">
-                Debe ser mayor que cero. Máximo dos decimales. Ejemplo: 2.50 kg.
+                Ingresa un número entero mayor que cero. Ejemplo: 10 kg.
               </small>
             </label>
           </section>
-
-          {/* AGREGAR ARTÍCULOS */}
 
           <section
             className="knapsack-add-panel"
             aria-labelledby="knapsack-add-title"
           >
             <span className="planning-kicker">02 · Inventario</span>
-
             <h2 id="knapsack-add-title">Agrega un artículo</h2>
 
             <form className="knapsack-add-form" onSubmit={addItem}>
               <label className="knapsack-field knapsack-name-field">
                 <span>Nombre</span>
-
                 <input
                   value={newName}
                   onChange={(event) => setNewName(event.target.value)}
@@ -540,27 +425,22 @@ export default function KnapsackMission({
 
               <label className="knapsack-field">
                 <span>Peso (kg)</span>
-
                 <input
                   type="number"
-                  min="0.01"
-                  step="0.01"
-                  inputMode="decimal"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
                   value={newWeight}
                   onChange={(event) => {
                     const nextValue = event.target.value;
-
-                    if (/^\d*\.?\d{0,2}$/.test(nextValue)) {
-                      setNewWeight(nextValue);
-                    }
+                    if (/^\d*$/.test(nextValue)) setNewWeight(nextValue);
                   }}
-                  placeholder="0.50"
+                  placeholder="2"
                 />
               </label>
 
               <label className="knapsack-field">
                 <span>Utilidad (1-100)</span>
-
                 <input
                   type="number"
                   min="1"
@@ -589,11 +469,7 @@ export default function KnapsackMission({
           </section>
         </div>
 
-        {/* ESPACIO DE TRABAJO */}
-
         <div className="planning-layout knapsack-layout knapsack-workspace">
-          {/* LISTA DE ARTÍCULOS */}
-
           <section
             className="knapsack-options"
             aria-labelledby="knapsack-items-title"
@@ -603,10 +479,8 @@ export default function KnapsackMission({
                 <span className="planning-kicker">
                   03 · Objetos disponibles
                 </span>
-
                 <h2 id="knapsack-items-title">Artículos de tu viaje</h2>
               </div>
-
               <span className="knapsack-count">
                 {items.length} {items.length === 1 ? "artículo" : "artículos"}
               </span>
@@ -614,7 +488,7 @@ export default function KnapsackMission({
 
             {items.length > 0 ? (
               <ul className="planning-list knapsack-editable-list">
-                {items.map((item: Item, index: number) => (
+                {items.map((item, index) => (
                   <li key={item.id}>
                     <div className="planning-row knapsack-item knapsack-editable-item">
                       <span className="knapsack-mark" aria-hidden="true">
@@ -623,7 +497,6 @@ export default function KnapsackMission({
 
                       <span className="knapsack-item-name">
                         <strong>{item.name}</strong>
-
                         <small>
                           {kilograms.format(item.weightKg)} kg · {item.value}{" "}
                           puntos de utilidad
@@ -661,14 +534,11 @@ export default function KnapsackMission({
             </div>
           </section>
 
-          {/* RESUMEN */}
-
           <section
             className="knapsack-dashboard"
             aria-labelledby="knapsack-dashboard-title"
           >
             <span className="planning-kicker">Resumen de entrada</span>
-
             <h2 id="knapsack-dashboard-title">Tu mochila</h2>
 
             <dl className="planning-metrics knapsack-stats">
@@ -676,7 +546,6 @@ export default function KnapsackMission({
                 <dt>Artículos</dt>
                 <dd>{items.length}</dd>
               </div>
-
               <div>
                 <dt>Capacidad</dt>
                 <dd>
@@ -685,15 +554,11 @@ export default function KnapsackMission({
                     : "—"}
                 </dd>
               </div>
-
               <div>
                 <dt>Peso disponible total</dt>
                 <dd>
                   {kilograms.format(
-                    items.reduce(
-                      (sum: number, item: Item) => sum + item.weightKg,
-                      0,
-                    ),
+                    items.reduce((sum, item) => sum + item.weightKg, 0),
                   )}{" "}
                   kg
                 </dd>
@@ -706,8 +571,6 @@ export default function KnapsackMission({
             </p>
           </section>
 
-          {/* COMPARACIÓN */}
-
           <section
             className="knapsack-comparison"
             aria-labelledby="knapsack-comparison-title"
@@ -715,16 +578,12 @@ export default function KnapsackMission({
             <div className="knapsack-comparison-heading">
               <div>
                 <span className="planning-kicker">04 · Experimentación</span>
-
                 <h2 id="knapsack-comparison-title">Compara los algoritmos</h2>
               </div>
-
               <span className="knapsack-problem-size">
                 Tamaño del problema: n = {problemSize}
               </span>
             </div>
-
-            {/* BOTONES */}
 
             <div className="planning-actions knapsack-run-actions">
               <button
@@ -778,14 +637,11 @@ export default function KnapsackMission({
               </p>
             )}
 
-            {/* RESULTADOS */}
-
             <div className="knapsack-results-grid" aria-busy={isRunning}>
               <div>
                 <h3 className="knapsack-result-label">
                   Nuestra implementación
                 </h3>
-
                 <SolverResult
                   title="Programación dinámica propia"
                   measurement={measurements.own}
@@ -797,7 +653,6 @@ export default function KnapsackMission({
                 <h3 className="knapsack-result-label">
                   Implementación de la comunidad
                 </h3>
-
                 <SolverResult
                   title="GeeksforGeeks · DP"
                   measurement={measurements.community}
@@ -806,20 +661,16 @@ export default function KnapsackMission({
               </div>
             </div>
 
-            {/* VALIDACIÓN Y COMPARACIÓN */}
-
             {resultsMatch !== null && (
               <section className="knapsack-consistency" aria-live="polite">
                 <h3 ref={resultHeading} tabIndex={-1}>
                   Validación de resultados
                 </h3>
-
                 <p>
                   {resultsMatch
                     ? "Ambas implementaciones obtuvieron la misma utilidad máxima."
                     : "Las utilidades obtenidas son diferentes. Revisa que ambas implementaciones resuelvan el mismo problema y utilicen las mismas unidades."}
                 </p>
-
                 {speedVerdict && (
                   <p className="knapsack-speed-verdict">{speedVerdict}</p>
                 )}
