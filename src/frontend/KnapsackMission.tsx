@@ -10,6 +10,7 @@ import type { Measurement } from "../shared/contracts";
 
 import "./planning-missions.css";
 import "./knapsack-mission.css";
+import { knapsackComunidad } from "../assets/Knapsack/knapsackcomunidad";
 
 // ========================================
 // ARTÍCULOS DE EJEMPLO
@@ -153,7 +154,10 @@ function SolverResult({
 // MISIÓN MOCHILA 0/1
 // ========================================
 
-export default function KnapsackMission({ onBack, communitySolver }: Props) {
+export default function KnapsackMission({
+  onBack,
+  communitySolver = knapsackComunidad,
+}: Props) {
   // --------------------------------------
   // ESTADOS
   // --------------------------------------
@@ -794,30 +798,11 @@ export default function KnapsackMission({ onBack, communitySolver }: Props) {
                   Implementación de la comunidad
                 </h3>
 
-                {communitySolver ? (
-                  <SolverResult
-                    title="GeeksforGeeks · DP"
-                    measurement={measurements.community}
-                    problemSize={problemSize}
-                  />
-                ) : (
-                  <section
-                    className="knapsack-solver-card knapsack-pending-card"
-                    aria-label="Algoritmo de la comunidad pendiente"
-                  >
-                    <h3>GeeksforGeeks · DP</h3>
-
-                    <span className="knapsack-pending-tag">
-                      Pendiente de conexión
-                    </span>
-
-                    <p>
-                      Se espera una función que reciba la lista de artículos y
-                      la capacidad en kg, y devuelva la utilidad máxima y los
-                      artículos seleccionados.
-                    </p>
-                  </section>
-                )}
+                <SolverResult
+                  title="GeeksforGeeks · DP"
+                  measurement={measurements.community}
+                  problemSize={problemSize}
+                />
               </div>
             </div>
 

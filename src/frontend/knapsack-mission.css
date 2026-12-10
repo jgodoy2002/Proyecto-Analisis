@@ -1,453 +1,1362 @@
-.epcot-knapsack {
-  --planning-accent: var(--gold-ink);
-  --planning-tint: var(--gold-wash);
+/* =========================================================
+   01. VARIABLES Y CONTENEDOR
+========================================================= */
+
+.epcot-planning.epcot-knapsack {
+  --kn-green: #193d34;
+  --kn-green-light: #315b4d;
+  --kn-gold: #b18a35;
+  --kn-gold-light: #f6efd9;
+  --kn-paper: #fffdf7;
+  --kn-sand: #f7f3e8;
+  --kn-border: #e4dcc9;
+  --kn-muted: #77766b;
+  --kn-danger: #a94438;
+  --kn-danger-bg: #fff0ed;
+  --kn-success: #315e42;
+  --kn-success-bg: #edf5eb;
+
+  width: min(1100px, calc(100% - 48px));
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 0 65px;
+
+  color: var(--kn-green);
+  font-family: inherit;
+  box-sizing: border-box;
 }
 
-.knapsack-config-grid {
+.epcot-knapsack *,
+.epcot-knapsack *::before,
+.epcot-knapsack *::after {
+  box-sizing: border-box;
+}
+
+.epcot-knapsack section,
+.epcot-knapsack header,
+.epcot-knapsack div,
+.epcot-knapsack form {
+  min-width: 0;
+}
+
+/* =========================================================
+   02. NAVEGACIÓN
+========================================================= */
+
+.epcot-knapsack .planning-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  margin: 0 0 25px;
+  padding: 8px 0;
+
+  border: none;
+  background: transparent;
+
+  color: var(--kn-green);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.epcot-knapsack .planning-back:hover {
+  color: var(--kn-gold);
+}
+
+.epcot-knapsack .planning-back span {
+  font-size: 1.2rem;
+}
+
+/* =========================================================
+   03. ENCABEZADO
+========================================================= */
+
+.epcot-knapsack .planning-heading {
+  margin-bottom: 24px;
+}
+
+.epcot-knapsack .planning-kicker {
+  display: block;
+  margin-bottom: 8px;
+
+  color: var(--kn-gold);
+
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.epcot-knapsack .planning-heading h1 {
+  margin: 0;
+
+  color: var(--kn-green);
+
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.epcot-knapsack .planning-heading p {
+  max-width: 650px;
+  margin: 13px 0 0;
+
+  color: var(--kn-muted);
+
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   04. INSTRUCCIONES DESPLEGABLES
+========================================================= */
+
+.epcot-knapsack .planning-help {
+  margin: 0 0 27px;
+  padding: 14px 17px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 9px;
+
+  background: rgba(255, 253, 247, 0.75);
+}
+
+.epcot-knapsack .planning-help summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: var(--kn-green);
+
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.epcot-knapsack .planning-help summary:hover {
+  color: var(--kn-gold);
+}
+
+.epcot-knapsack .planning-help ol {
+  margin: 13px 0 2px;
+  padding-left: 23px;
+
+  color: var(--kn-muted);
+
+  font-size: 0.83rem;
+  line-height: 1.9;
+}
+
+.epcot-knapsack .planning-help li {
+  padding-left: 3px;
+}
+
+/* =========================================================
+   05. CONFIGURACIÓN PRINCIPAL
+========================================================= */
+
+.epcot-knapsack .knapsack-config-grid {
   display: grid;
-  grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.5fr);
-  gap: clamp(1rem, 2.5vw, 1.8rem);
-  margin: 1.2rem 0 1.8rem;
+
+  grid-template-columns: minmax(235px, 0.78fr) minmax(0, 1.6fr);
+  align-items: stretch;
+  gap: 18px;
+
+  margin-bottom: 34px;
 }
 
-.knapsack-capacity-panel,
-.knapsack-add-panel {
-  min-width: 0;
-  padding: clamp(1rem, 2.2vw, 1.45rem);
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: var(--paper);
-}
-
-.knapsack-capacity-panel {
+.epcot-knapsack .knapsack-capacity-panel,
+.epcot-knapsack .knapsack-add-panel {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
+
+  padding: 23px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 11px;
+
+  background: var(--kn-paper);
+
+  box-shadow: 0 3px 12px rgba(37, 50, 38, 0.025);
 }
 
-.knapsack-capacity-panel h2,
-.knapsack-add-panel h2 {
-  margin-top: 0.25rem;
+.epcot-knapsack .knapsack-capacity-panel h2,
+.epcot-knapsack .knapsack-add-panel h2 {
+  margin: 0 0 9px;
+
+  color: var(--kn-green);
+
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.3;
 }
 
-.knapsack-capacity-panel p,
-.knapsack-add-panel p {
-  font-size: 0.9rem;
+.epcot-knapsack .knapsack-capacity-panel p {
+  margin: 0 0 18px;
+
+  color: var(--kn-muted);
+
+  font-size: 0.83rem;
+  line-height: 1.6;
 }
 
-.knapsack-field {
+/* =========================================================
+   06. CAMPOS E INPUTS
+========================================================= */
+
+.epcot-knapsack .knapsack-field {
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  gap: 0.25rem;
-  color: var(--ink);
-  font-size: 0.84rem;
+  gap: 7px;
+
+  min-width: 0;
+
+  color: var(--kn-green);
+
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
-.knapsack-field input {
-  box-sizing: border-box;
+.epcot-knapsack .knapsack-field input {
+  display: block;
+
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--control-border);
-  border-radius: 0.35rem;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  height: 44px;
+
+  padding: 10px 12px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 6px;
+
+  outline: none;
+  background: #fffefa;
+
+  color: var(--kn-green);
+  font-family: inherit;
+  font-size: 0.87rem;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
-.knapsack-field input:focus-visible,
-.knapsack-remove:focus-visible {
-  outline: 3px solid var(--lake);
-  outline-offset: 2px;
+.epcot-knapsack .knapsack-field input:hover {
+  border-color: #c5b68e;
 }
 
-.knapsack-field small {
-  color: var(--muted);
-  font-size: 0.75rem;
+.epcot-knapsack .knapsack-field input:focus {
+  border-color: var(--kn-gold);
+  background: #fff;
+
+  box-shadow: 0 0 0 3px rgba(177, 138, 53, 0.13);
+}
+
+.epcot-knapsack .knapsack-field input::placeholder {
+  color: #aaa697;
+  opacity: 1;
+}
+
+.epcot-knapsack .knapsack-field small {
+  color: var(--kn-muted);
+
+  font-size: 0.72rem;
   font-weight: 400;
+  line-height: 1.5;
 }
 
-.knapsack-add-form {
+.epcot-knapsack .knapsack-capacity-field {
+  margin-top: 12px;
+}
+
+/* =========================================================
+   07. FORMULARIO DE ARTÍCULOS
+========================================================= */
+
+.epcot-knapsack .knapsack-add-form {
   display: grid;
+
   grid-template-columns:
-    minmax(0, 1.5fr)
-    minmax(6rem, 0.7fr)
-    minmax(6rem, 0.7fr)
+    minmax(0, 1.45fr)
+    minmax(90px, 0.75fr)
+    minmax(90px, 0.75fr)
     auto;
+
   align-items: end;
-  gap: 0.7rem;
-  margin-top: 0.8rem;
+  gap: 12px;
+
+  margin-top: 16px;
 }
 
-.knapsack-add-button {
-  min-height: 2.75rem;
+.epcot-knapsack .knapsack-add-form label {
+  min-width: 0;
+}
+
+.epcot-knapsack .knapsack-add-button {
+  min-height: 44px;
   white-space: nowrap;
 }
 
-.knapsack-layout {
-  grid-template-areas:
-    "options dashboard"
-    "options comparison";
-  grid-template-rows: auto 1fr;
-  row-gap: 1rem;
+.epcot-knapsack .knapsack-add-button span {
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
-.knapsack-dashboard {
-  grid-area: dashboard;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: var(--sand);
+/* =========================================================
+   08. BOTONES GENERALES
+========================================================= */
+
+.epcot-knapsack .epcot-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 10px 16px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 7px;
+
+  background: var(--kn-paper);
+  color: var(--kn-green);
+
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.knapsack-options {
-  grid-area: options;
+.epcot-knapsack .epcot-back:hover:not(:disabled) {
+  border-color: var(--kn-gold);
+  background: var(--kn-gold-light);
 }
 
-.knapsack-comparison {
-  grid-area: comparison;
+.epcot-knapsack .epcot-back:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.epcot-knapsack .epcot-back:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.epcot-knapsack .planning-primary {
+  border-color: #d9ac42;
+  background: #e9bb4d;
+  color: #263c32;
+}
+
+.epcot-knapsack .planning-primary:hover:not(:disabled) {
+  border-color: #c89a2c;
+  background: #f1ca65;
+}
+
+/* =========================================================
+   09. MENSAJES DE ERROR
+========================================================= */
+
+.epcot-knapsack .knapsack-error {
+  margin: 13px 0 0;
+  padding: 11px 13px;
+
+  border: 1px solid #f0d0ca;
+  border-left: 3px solid var(--kn-danger);
+  border-radius: 5px;
+
+  background: var(--kn-danger-bg);
+  color: var(--kn-danger);
+
+  font-size: 0.81rem;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   10. DISTRIBUCIÓN DEL ESPACIO DE TRABAJO
+========================================================= */
+
+.epcot-knapsack .knapsack-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 31px;
+
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.epcot-knapsack .knapsack-options,
+.epcot-knapsack .knapsack-dashboard,
+.epcot-knapsack .knapsack-comparison {
+  width: 100%;
   min-width: 0;
 }
 
-.knapsack-section-heading,
-.knapsack-comparison-heading {
+/* =========================================================
+   11. ENCABEZADO DEL INVENTARIO
+========================================================= */
+
+.epcot-knapsack .knapsack-section-heading {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: 15px;
+
+  margin-bottom: 17px;
 }
 
-.knapsack-count,
-.knapsack-problem-size {
-  color: var(--muted);
-  font-size: 0.8rem;
+.epcot-knapsack .knapsack-section-heading h2 {
+  margin: 0;
+
+  color: var(--kn-green);
+
+  font-size: 1.65rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.epcot-knapsack .knapsack-count {
+  flex-shrink: 0;
+
+  padding: 6px 11px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 30px;
+
+  background: var(--kn-paper);
+  color: var(--kn-muted);
+
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+/* =========================================================
+   12. LISTA DE ARTÍCULOS
+========================================================= */
+
+.epcot-knapsack .planning-list.knapsack-editable-list {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+
+  width: 100%;
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.epcot-knapsack .knapsack-editable-list > li {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+
+  border-bottom: 1px solid var(--kn-border);
+
+  list-style: none;
+}
+
+.epcot-knapsack .knapsack-editable-list > li::marker {
+  content: "";
+}
+
+/* =========================================================
+   13. FILA DE CADA ARTÍCULO
+========================================================= */
+
+.epcot-knapsack .planning-row.knapsack-editable-item {
+  display: grid;
+
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 75px;
+  margin: 0;
+  padding: 12px 5px;
+
+  border: none;
+  background: transparent;
+}
+
+/* Numeración */
+
+.epcot-knapsack .knapsack-mark {
+  display: grid;
+
+  width: 38px;
+  height: 38px;
+
+  place-items: center;
+
+  border-radius: 8px;
+
+  background: var(--kn-gold-light);
+  color: var(--kn-green);
+
+  font-size: 0.77rem;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.knapsack-editable-list {
-  margin-top: 0.75rem;
+/* Variaciones visuales */
+
+.epcot-knapsack .knapsack-editable-list li:nth-child(3n + 2) .knapsack-mark {
+  background: #e7eff0;
+  color: #355e61;
 }
 
-.knapsack-item {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.epcot-knapsack .knapsack-editable-list li:nth-child(3n) .knapsack-mark {
+  background: #f5e8df;
+  color: #87583e;
 }
 
-.knapsack-editable-item {
-  min-height: 3.8rem;
-}
+/* Nombre y descripción */
 
-.knapsack-mark {
-  display: grid;
-  width: clamp(2.15rem, 5vw, 2.75rem);
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 0.4rem;
-  background: var(--gold-wash);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
+.epcot-knapsack .knapsack-item-name {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 
-.planning-list li:nth-child(3n + 2) .knapsack-mark {
-  background: var(--sky);
-}
-
-.planning-list li:nth-child(3n) .knapsack-mark {
-  background: var(--coral-wash);
-}
-
-.knapsack-item-name {
   min-width: 0;
 }
 
-.knapsack-item-name strong {
+.epcot-knapsack .knapsack-item-name strong {
+  color: var(--kn-green);
+
+  font-size: 0.88rem;
+  font-weight: 750;
+  line-height: 1.35;
+
   overflow-wrap: anywhere;
 }
 
-.knapsack-item-name small {
-  color: var(--muted);
-  font-size: 0.8rem;
+.epcot-knapsack .knapsack-item-name small {
+  color: var(--kn-muted);
+
+  font-size: 0.74rem;
+  font-weight: 400;
+  line-height: 1.45;
+
+  overflow-wrap: anywhere;
 }
 
-.knapsack-remove {
-  padding: 0.35rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.3rem;
+/* =========================================================
+   14. BOTÓN ELIMINAR
+========================================================= */
+
+.epcot-knapsack .knapsack-remove {
+  min-height: 32px;
+  padding: 6px 10px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 5px;
+
   background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.75rem;
+  color: var(--kn-muted);
+
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.knapsack-remove:hover {
-  border-color: var(--coral-wash);
-  color: var(--ink);
-  background: var(--coral-wash);
+.epcot-knapsack .knapsack-remove:hover {
+  border-color: #d9a39a;
+  background: var(--kn-danger-bg);
+  color: var(--kn-danger);
 }
 
-.knapsack-list-actions {
+/* =========================================================
+   15. LISTA VACÍA
+========================================================= */
+
+.epcot-knapsack .knapsack-empty-list {
+  margin: 0;
+  padding: 27px 20px;
+
+  border: 1px dashed var(--kn-border);
+  border-radius: 9px;
+
+  background: rgba(255, 253, 247, 0.55);
+  color: var(--kn-muted);
+
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* =========================================================
+   16. ACCIONES DEL INVENTARIO
+========================================================= */
+
+.epcot-knapsack .knapsack-list-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.65rem;
+
+  margin-top: 15px;
 }
 
-.knapsack-list-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.epcot-knapsack .knapsack-list-actions button {
+  font-size: 0.77rem;
 }
 
-.knapsack-empty-list,
-.knapsack-empty-result {
-  padding: 1rem;
-  border: 1px dashed var(--line);
-  border-radius: 0.45rem;
+/* =========================================================
+   17. PANEL RESUMEN DE LA MOCHILA
+========================================================= */
+
+.epcot-knapsack .knapsack-dashboard {
+  padding: 24px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 11px;
+
+  background: var(--kn-sand);
 }
 
-.knapsack-stats {
+.epcot-knapsack .knapsack-dashboard h2 {
+  margin: 0 0 21px;
+
+  color: var(--kn-green);
+
+  font-size: 1.7rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+/* =========================================================
+   18. MÉTRICAS DEL RESUMEN
+========================================================= */
+
+.epcot-knapsack .planning-metrics.knapsack-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+
+  margin: 0 0 17px;
+  padding: 0;
 }
 
-.knapsack-stats > div + div {
-  padding-inline-start: 0;
-  border-inline-start: 0;
-}
-
-.knapsack-stats dd {
-  font-size: clamp(1.05rem, 2vw, 1.35rem);
-}
-
-.knapsack-run-actions {
-  margin: 0.8rem 0;
-}
-
-.knapsack-run-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.knapsack-integration-note {
-  padding: 0.65rem 0.8rem;
-  border-inline-start: 3px solid var(--gold-ink);
-  background: var(--gold-wash);
-  font-size: 0.84rem;
-}
-
-.knapsack-run-message {
-  font-size: 0.85rem;
-}
-
-.knapsack-results-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
-  margin-top: 0.8rem;
-}
-
-.knapsack-results-grid > div {
+.epcot-knapsack .knapsack-stats > div {
   min-width: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
 }
 
-.knapsack-result-label {
-  margin: 0 0 0.45rem;
-  color: var(--muted);
-  font: 700 0.8rem/1.3 var(--sans);
+.epcot-knapsack .knapsack-stats dt {
+  margin: 0 0 7px;
+
+  color: var(--kn-muted);
+
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-.knapsack-solver-card {
-  height: 100%;
-  box-sizing: border-box;
-  padding: clamp(0.8rem, 1.8vw, 1.1rem);
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: var(--paper);
-}
+.epcot-knapsack .knapsack-stats dd {
+  margin: 0;
 
-.knapsack-solver-heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
+  color: var(--kn-green);
 
-.knapsack-solver-heading h3,
-.knapsack-solver-card > h3 {
-  font-size: 1rem;
-}
+  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.25;
 
-.knapsack-solver-size {
-  flex: 0 0 auto;
-  color: var(--muted);
-  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-.knapsack-result-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-}
-
-.knapsack-result-metrics > div + div {
-  padding-inline-start: 0;
-  border-inline-start: 0;
-}
-
-.knapsack-result-metrics dd {
-  font-size: clamp(0.95rem, 1.7vw, 1.25rem);
   overflow-wrap: anywhere;
 }
 
-.knapsack-solver-card details {
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--line);
+.epcot-knapsack .knapsack-dashboard > p {
+  max-width: 760px;
+  margin: 0;
+
+  color: var(--kn-muted);
+
+  font-size: 0.83rem;
+  line-height: 1.65;
 }
 
-.knapsack-solver-card details p {
-  font-size: 0.82rem;
+/* =========================================================
+   19. COMPARACIÓN DE ALGORITMOS
+========================================================= */
+
+.epcot-knapsack .knapsack-comparison {
+  margin: 0;
+  padding: 0;
 }
 
-.knapsack-fit-status {
-  font-size: 0.8rem;
-}
-
-.knapsack-pending-card {
+.epcot-knapsack .knapsack-comparison-heading {
   display: flex;
-  min-height: 12rem;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 19px;
+}
+
+.epcot-knapsack .knapsack-comparison-heading h2 {
+  margin: 0;
+
+  color: var(--kn-green);
+
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.epcot-knapsack .knapsack-problem-size {
+  flex-shrink: 0;
+
+  padding: 8px 12px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 6px;
+
+  background: var(--kn-paper);
+  color: var(--kn-muted);
+
+  font-size: 0.76rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   20. BOTONES DE EJECUCIÓN
+========================================================= */
+
+.epcot-knapsack .planning-actions.knapsack-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0 0 15px;
+  padding: 0;
+}
+
+.epcot-knapsack .knapsack-run-actions button {
+  min-height: 44px;
+  padding: 11px 17px;
+}
+
+.epcot-knapsack .knapsack-run-actions .planning-primary {
+  font-weight: 750;
+}
+
+/* =========================================================
+   21. MENSAJES DE EJECUCIÓN
+========================================================= */
+
+.epcot-knapsack .knapsack-run-message {
+  margin: 13px 0;
+  padding: 11px 14px;
+
+  border: 1px solid #d9e5da;
+  border-radius: 6px;
+
+  background: #f1f6ef;
+  color: var(--kn-success);
+
+  font-size: 0.81rem;
+  line-height: 1.55;
+}
+
+.epcot-knapsack .knapsack-integration-note {
+  margin: 13px 0;
+  padding: 12px 14px;
+
+  border: 1px solid #e8d9b5;
+  border-left: 3px solid var(--kn-gold);
+  border-radius: 6px;
+
+  background: var(--kn-gold-light);
+  color: #76602f;
+
+  font-size: 0.81rem;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   22. RESULTADOS: DISTRIBUCIÓN
+========================================================= */
+
+.epcot-knapsack .knapsack-results-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+
+  width: 100%;
+  margin-top: 22px;
+}
+
+.epcot-knapsack .knapsack-results-grid > div {
+  display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.7rem;
-  background: var(--sand);
+
+  min-width: 0;
 }
 
-.knapsack-pending-card p {
-  font-size: 0.85rem;
+/* Títulos de cada implementación */
+
+.epcot-knapsack .knapsack-result-label {
+  min-height: 25px;
+  margin: 0 0 10px;
+
+  color: var(--kn-green);
+
+  font-size: 0.96rem;
+  font-weight: 750;
+  line-height: 1.4;
 }
 
-.knapsack-pending-tag {
-  padding: 0.2rem 0.45rem;
-  border-radius: 999px;
-  background: var(--gold-wash);
-  color: var(--gold-ink);
-  font-size: 0.72rem;
+/* =========================================================
+   23. TARJETAS DE RESULTADOS
+========================================================= */
+
+.epcot-knapsack .knapsack-solver-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 245px;
+  padding: 22px;
+
+  border: 1px solid var(--kn-border);
+  border-radius: 10px;
+
+  background: var(--kn-paper);
+
+  box-shadow: 0 3px 12px rgba(37, 50, 38, 0.025);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.epcot-knapsack .knapsack-solver-card:hover {
+  border-color: #c9b77d;
+  box-shadow: 0 5px 18px rgba(37, 50, 38, 0.055);
+}
+
+/* =========================================================
+   24. ENCABEZADO DE LAS TARJETAS
+========================================================= */
+
+.epcot-knapsack .knapsack-solver-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid var(--kn-border);
+}
+
+.epcot-knapsack .knapsack-solver-heading h3 {
+  margin: 0;
+
+  color: var(--kn-green);
+
+  font-size: 1.03rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.epcot-knapsack .knapsack-solver-size {
+  padding: 5px 9px;
+
+  border-radius: 5px;
+
+  background: var(--kn-gold-light);
+  color: #8a6827;
+
+  font-size: 0.73rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   25. MÉTRICAS DE RESULTADOS
+========================================================= */
+
+.epcot-knapsack .planning-metrics.knapsack-result-metrics {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+
+  margin: 21px 0;
+  padding: 0;
+}
+
+.epcot-knapsack .knapsack-result-metrics > div {
+  min-width: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+}
+
+.epcot-knapsack .knapsack-result-metrics dt {
+  margin: 0 0 7px;
+
+  color: var(--kn-muted);
+
+  font-size: 0.77rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.epcot-knapsack .knapsack-result-metrics dd {
+  margin: 0;
+
+  color: var(--kn-green);
+
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.25;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   26. ESTADO DE CAPACIDAD
+========================================================= */
+
+.epcot-knapsack .knapsack-fit-status {
+  margin: 0 0 16px;
+  padding: 9px 11px;
+
+  border-radius: 5px;
+
+  background: var(--kn-success-bg);
+  color: var(--kn-success);
+
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   27. ARTÍCULOS SELECCIONADOS
+========================================================= */
+
+.epcot-knapsack .knapsack-solver-card details {
+  margin-top: auto;
+  padding-top: 14px;
+
+  border-top: 1px solid var(--kn-border);
+}
+
+.epcot-knapsack .knapsack-solver-card details summary {
+  color: var(--kn-green);
+
+  font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.5;
+
+  cursor: pointer;
 }
 
-.knapsack-error {
-  color: var(--coral-ink) !important;
+.epcot-knapsack .knapsack-solver-card details summary:hover {
+  color: var(--kn-gold);
+}
+
+.epcot-knapsack .knapsack-solver-card details ul {
+  margin: 12px 0 0;
+  padding-left: 21px;
+
+  color: var(--kn-muted);
+
+  font-size: 0.78rem;
+  line-height: 1.85;
+}
+
+.epcot-knapsack .knapsack-solver-card details li {
+  padding-left: 2px;
+}
+
+.epcot-knapsack .knapsack-solver-card details p {
+  margin: 12px 0 0;
+
+  color: var(--kn-muted);
+
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   28. RESULTADOS VACÍOS Y ERRORES
+========================================================= */
+
+.epcot-knapsack .knapsack-empty-result {
+  margin: auto 0;
+  padding: 25px 0;
+
+  color: var(--kn-muted);
+
+  font-size: 0.83rem;
+  line-height: 1.65;
+}
+
+.epcot-knapsack .knapsack-solver-card .knapsack-error {
+  margin-top: 18px;
+}
+
+/* =========================================================
+   29. VALIDACIÓN DE RESULTADOS
+========================================================= */
+
+.epcot-knapsack .knapsack-consistency {
+  margin-top: 23px;
+  padding: 23px;
+
+  border: 1px solid #cbdcc8;
+  border-radius: 10px;
+
+  background: var(--kn-success-bg);
+}
+
+.epcot-knapsack .knapsack-consistency h3 {
+  margin: 0 0 11px;
+
+  color: var(--kn-green);
+
+  font-size: 1.16rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.epcot-knapsack .knapsack-consistency p {
+  margin: 7px 0;
+
+  color: #526a53;
+
   font-size: 0.85rem;
+  line-height: 1.65;
 }
 
-.knapsack-consistency {
-  margin-top: 0.9rem;
-  padding: 0.85rem 1rem;
-  border-radius: 0.45rem;
-  background: var(--mint-wash);
+.epcot-knapsack .knapsack-speed-verdict {
+  margin-top: 15px !important;
+  padding-top: 14px;
+
+  border-top: 1px solid #cbdcc8;
+
+  color: var(--kn-green) !important;
+  font-weight: 750;
 }
 
-.knapsack-consistency h3 {
-  font-size: 1rem;
+/* =========================================================
+   30. ACCESIBILIDAD
+========================================================= */
+
+.epcot-knapsack button:focus-visible,
+.epcot-knapsack input:focus-visible,
+.epcot-knapsack summary:focus-visible,
+.epcot-knapsack h3:focus-visible {
+  outline: 3px solid #789b8b;
+  outline-offset: 3px;
 }
 
-.knapsack-consistency p {
-  font-size: 0.85rem;
-}
-
-.knapsack-visually-hidden {
+.epcot-knapsack .knapsack-visually-hidden {
   position: absolute;
+
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
+
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+
   white-space: nowrap;
   border: 0;
 }
 
-@media (max-width: 54rem) {
-  .knapsack-config-grid {
-    grid-template-columns: minmax(0, 1fr);
+/* =========================================================
+   31. TABLETS
+========================================================= */
+
+@media (max-width: 850px) {
+  .epcot-planning.epcot-knapsack {
+    width: calc(100% - 40px);
   }
 
-  .knapsack-add-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .epcot-knapsack .knapsack-config-grid {
+    grid-template-columns: 1fr;
   }
 
-  .knapsack-name-field {
+  .epcot-knapsack .knapsack-capacity-panel,
+  .epcot-knapsack .knapsack-add-panel {
+    padding: 21px;
+  }
+
+  .epcot-knapsack .knapsack-add-form {
+    grid-template-columns:
+      minmax(0, 1.4fr)
+      repeat(2, minmax(100px, 0.7fr));
+  }
+
+  .epcot-knapsack .knapsack-add-button {
     grid-column: 1 / -1;
-  }
-
-  .knapsack-add-button {
     justify-self: start;
   }
 
-  .knapsack-layout {
-    grid-template:
-      "dashboard" auto
-      "options" auto
-      "comparison" auto / minmax(0, 1fr);
-    row-gap: 1rem;
+  .epcot-knapsack .knapsack-results-grid {
+    gap: 14px;
   }
 
-  .knapsack-dashboard {
-    position: static;
-  }
-
-  .knapsack-item {
-    scroll-margin-top: 1rem;
+  .epcot-knapsack .knapsack-solver-card {
+    padding: 18px;
   }
 }
 
-@media (max-width: 36rem) {
-  .knapsack-add-form {
-    grid-template-columns: minmax(0, 1fr);
+/* =========================================================
+   32. TABLETS PEQUEÑAS
+========================================================= */
+
+@media (max-width: 650px) {
+  .epcot-knapsack .planning-list.knapsack-editable-list {
+    grid-template-columns: 1fr;
   }
 
-  .knapsack-name-field {
+  .epcot-knapsack .knapsack-results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .epcot-knapsack .knapsack-solver-card {
+    min-height: 220px;
+  }
+
+  .epcot-knapsack .knapsack-result-label {
+    min-height: auto;
+  }
+}
+
+/* =========================================================
+   33. MÓVILES
+========================================================= */
+
+@media (max-width: 480px) {
+  .epcot-planning.epcot-knapsack {
+    width: calc(100% - 30px);
+    padding-top: 18px;
+    padding-bottom: 42px;
+  }
+
+  .epcot-knapsack .planning-back {
+    margin-bottom: 20px;
+  }
+
+  .epcot-knapsack .planning-heading h1 {
+    font-size: 2.2rem;
+  }
+
+  .epcot-knapsack .planning-heading p {
+    font-size: 0.87rem;
+  }
+
+  .epcot-knapsack .planning-help {
+    padding: 12px 14px;
+  }
+
+  .epcot-knapsack .knapsack-config-grid {
+    gap: 13px;
+    margin-bottom: 27px;
+  }
+
+  .epcot-knapsack .knapsack-capacity-panel,
+  .epcot-knapsack .knapsack-add-panel {
+    padding: 17px;
+  }
+
+  /* Formulario */
+
+  .epcot-knapsack .knapsack-add-form {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .epcot-knapsack .knapsack-add-button {
     grid-column: auto;
-  }
-
-  .knapsack-add-button {
     width: 100%;
   }
 
-  .knapsack-results-grid {
-    grid-template-columns: minmax(0, 1fr);
+  /* Inventario */
+
+  .epcot-knapsack .knapsack-section-heading {
+    align-items: center;
   }
 
-  .knapsack-section-heading,
-  .knapsack-comparison-heading {
-    align-items: start;
+  .epcot-knapsack .knapsack-section-heading h2 {
+    font-size: 1.4rem;
+  }
+
+  .epcot-knapsack .knapsack-editable-item {
+    grid-template-columns: 35px minmax(0, 1fr) auto;
+    gap: 9px;
+
+    min-height: 69px;
+  }
+
+  .epcot-knapsack .knapsack-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .epcot-knapsack .knapsack-item-name strong {
+    font-size: 0.84rem;
+  }
+
+  .epcot-knapsack .knapsack-remove {
+    padding: 6px 8px;
+    font-size: 0.68rem;
+  }
+
+  /* Resumen */
+
+  .epcot-knapsack .knapsack-dashboard {
+    padding: 19px;
+  }
+
+  .epcot-knapsack .knapsack-dashboard h2 {
+    font-size: 1.5rem;
+  }
+
+  .epcot-knapsack .knapsack-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 12px;
+  }
+
+  /* Comparación */
+
+  .epcot-knapsack .knapsack-comparison-heading {
+    align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
   }
 
-  .knapsack-run-actions {
+  .epcot-knapsack .knapsack-comparison-heading h2 {
+    font-size: 1.55rem;
+  }
+
+  .epcot-knapsack .knapsack-run-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
+    gap: 9px;
   }
 
-  .knapsack-run-actions button {
+  .epcot-knapsack .knapsack-run-actions button {
     width: 100%;
   }
 
-  .knapsack-item {
-    gap: 0.4rem;
+  /* Resultados */
+
+  .epcot-knapsack .knapsack-results-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 
-  .knapsack-remove {
-    padding-inline: 0.35rem;
+  .epcot-knapsack .knapsack-solver-card {
+    min-height: 220px;
+    padding: 18px;
+  }
+
+  .epcot-knapsack .knapsack-result-metrics {
+    gap: 19px 12px;
+  }
+
+  .epcot-knapsack .knapsack-result-metrics dd {
+    font-size: 1.25rem;
+  }
+
+  .epcot-knapsack .knapsack-consistency {
+    padding: 18px;
   }
 }
 
-.knapsack-speed-verdict {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--line);
-  color: var(--ink) !important;
-  font-weight: 700;
+/* =========================================================
+   34. MÓVILES MUY PEQUEÑOS
+========================================================= */
+
+@media (max-width: 360px) {
+  .epcot-planning.epcot-knapsack {
+    width: calc(100% - 22px);
+  }
+
+  .epcot-knapsack .knapsack-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .epcot-knapsack .knapsack-editable-item {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .epcot-knapsack .knapsack-mark {
+    width: 29px;
+    height: 29px;
+    font-size: 0.68rem;
+  }
+
+  .epcot-knapsack .knapsack-remove {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .epcot-knapsack .knapsack-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .epcot-knapsack .knapsack-result-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
+
+/* =========================================================
+   35. REDUCCIÓN DE MOVIMIENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .epcot-knapsack *,
+  .epcot-knapsack *::before,
+  .epcot-knapsack *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   FIN - KNAPSACK MISSION
+========================================================= */
