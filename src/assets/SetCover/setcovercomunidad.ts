@@ -27,6 +27,5 @@ export function setCoverComunidad(universo: number[], conjuntos: Conjuntos): str
             pendientes.delete(x);
         elegidos.push(seleccionado);
     }
-    return elegidos;
-    
+    return elegidos;    
 }

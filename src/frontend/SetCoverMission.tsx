@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { setCoverFuerzaBruta, type Conjuntos } from '../assets/SetCover/setcover'
 import { setCoverComunidad } from '../assets/SetCover/setcovercomunidad'
 import { measure } from '../shared/statistics'
@@ -6,6 +6,7 @@ import type { Measurement } from '../shared/contracts'
 import './planning-missions.css'
 import './set-cover-mission.css'
 
+// Los ids 1-6 se conservan; 7-12 son experiencias nuevas.
 const experiences = [
   { id: 1, name: 'Ver una exhibición', label: 'Exhibición' },
   { id: 2, name: 'Disfrutar de un jardín', label: 'Jardín' },
@@ -13,23 +14,50 @@ const experiences = [
   { id: 4, name: 'Subir a una atracción', label: 'Atracción' },
   { id: 5, name: 'Descubrir otra cultura', label: 'Cultura' },
   { id: 6, name: 'Conocer vida marina', label: 'Vida marina' },
+  { id: 7, name: 'Ver un espectáculo', label: 'Espectáculo' },
+  { id: 8, name: 'Probar comida local', label: 'Gastronomía' },
+  { id: 9, name: 'Comprar un recuerdo', label: 'Recuerdos' },
+  { id: 10, name: 'Aprender ciencia y tecnología', label: 'Ciencia' },
+  { id: 11, name: 'Conocer personajes', label: 'Personajes' },
+  { id: 12, name: 'Disfrutar una vista panorámica', label: 'Vista' },
 ]
 
 // Marker positions are percentages of the current EPCOT map image.
+// Las paradas nuevas tienen posiciones aproximadas: Shift + clic sobre el mapa
+// imprime en consola el x / y exacto para ajustarlas.
 const places = [
-  { id: 'the-land', name: 'The Land', area: 'World Nature', covers: [1, 2, 4], x: 73, y: 73 },
-  { id: 'the-seas', name: 'The Seas', area: 'World Nature', covers: [1, 4, 6], x: 60, y: 88 },
-  { id: 'mexico', name: 'Pabellón de México', area: 'World Showcase', covers: [3, 4, 5], x: 21.5, y: 52 },
-  { id: 'japan', name: 'Pabellón de Japón', area: 'World Showcase', covers: [2, 3, 5], x: 58, y: 9.6 },
-  { id: 'france', name: 'Pabellón de Francia', area: 'World Showcase', covers: [3, 4, 5], x: 78, y: 17.4 },
-  { id: 'spaceship', name: 'Spaceship Earth', area: 'World Celebration', covers: [1, 4], x: 43.4, y: 84.2 },
-  { id: 'canada', name: 'Pabellón de Canadá', area: 'World Showcase', covers: [1, 2, 3, 5], x: 69.8, y: 52.5 },
+  { id: 'the-land', name: 'The Land', area: 'World Nature', covers: [1, 2, 4, 8, 10], x: 73, y: 73 },
+  { id: 'the-seas', name: 'The Seas', area: 'World Nature', covers: [1, 4, 6, 10, 11], x: 60, y: 88 },
+  { id: 'mexico', name: 'Pabellón de México', area: 'World Showcase', covers: [3, 4, 5, 8, 9], x: 21.5, y: 52 },
+  { id: 'japan', name: 'Pabellón de Japón', area: 'World Showcase', covers: [2, 3, 5, 8, 9], x: 58, y: 9.6 },
+  { id: 'france', name: 'Pabellón de Francia', area: 'World Showcase', covers: [3, 4, 5, 7, 8, 9], x: 78, y: 17.4 },
+  { id: 'spaceship', name: 'Spaceship Earth', area: 'World Celebration', covers: [1, 4, 10, 12], x: 43.4, y: 84.2 },
+  { id: 'canada', name: 'Pabellón de Canadá', area: 'World Showcase', covers: [1, 2, 3, 5, 7, 9], x: 69.8, y: 52.5 },
+  { id: 'germany', name: 'Pabellón de Alemania', area: 'World Showcase', covers: [3, 5, 8, 9], x: 9, y: 14 },
+  { id: 'italy', name: 'Pabellón de Italia', area: 'World Showcase', covers: [3, 5, 8, 9], x: 24, y: 8 },
+  { id: 'american', name: 'The American Adventure', area: 'World Showcase', covers: [1, 3, 5, 7], x: 42, y: 5 },
+  { id: 'morocco', name: 'Pabellón de Marruecos', area: 'World Showcase', covers: [1, 3, 5, 8, 9], x: 73, y: 7 },
+  { id: 'china', name: 'Pabellón de China', area: 'World Showcase', covers: [3, 5, 7, 9], x: 9, y: 32 },
+  { id: 'norway', name: 'Pabellón de Noruega', area: 'World Showcase', covers: [3, 4, 5, 8, 9, 11], x: 9, y: 41 },
+  { id: 'uk', name: 'Pabellón de Reino Unido', area: 'World Showcase', covers: [3, 5, 8, 9], x: 85, y: 41 },
+  { id: 'test-track', name: 'Test Track', area: 'World Discovery', covers: [4, 10], x: 20, y: 64 },
+  { id: 'mission-space', name: 'Mission: SPACE', area: 'World Discovery', covers: [4, 10], x: 8, y: 71 },
+  { id: 'cosmic-rewind', name: 'Guardians of the Galaxy: Cosmic Rewind', area: 'World Discovery', covers: [4, 11], x: 29, y: 89 },
+  { id: 'lagoon', name: 'Laguna de World Showcase', area: 'World Showcase', covers: [7, 12], x: 41, y: 28 },
 ]
 
 const sets: Conjuntos = Object.fromEntries(places.map((place) => [place.id, new Set(place.covers)]))
 const available = new Set(places.flatMap((place) => place.covers))
 const labels = new Map(experiences.map(({ id, label }) => [id, label]))
 const placeNames = new Map(places.map(({ id, name }) => [id, name]))
+
+// Solo las paradas que cubren al menos una experiencia elegida entran al problema.
+// Así n cambia con la lista del jugador y ambos algoritmos reciben la misma entrada.
+function relevantSets(goals: number[]): Conjuntos {
+  return Object.fromEntries(
+    places.filter((place) => place.covers.some((goal) => goals.includes(goal))).map((place) => [place.id, sets[place.id]]),
+  )
+}
 
 export type SetCoverResult = string[] | null
 export type SetCoverSolver = (universo: number[], conjuntos: Conjuntos) => SetCoverResult
@@ -110,7 +138,13 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
   const covered = new Set(selected.flatMap((id) => [...sets[id]]))
   const missing = goals.filter((id) => !covered.has(id))
   const unavailable = goals.filter((id) => !available.has(id))
-  const problemSize = places.length
+  const problemSets = relevantSets(goals)
+  const problemSize = Object.keys(problemSets).length
+  const hasGoals = goals.length > 0
+
+  function isRelevant(covers: number[]) {
+    return covers.some((goal) => goals.includes(goal))
+  }
 
   function toggleGoal(id: number) {
     setGoals((current) => toggle(current, id))
@@ -129,6 +163,15 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
     setRunMessage('')
   }
 
+  // Ayuda para calibrar marcadores nuevos: Shift + clic sobre el mapa.
+  function logMapPosition(event: MouseEvent<HTMLDivElement>) {
+    if (!event.shiftKey) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = ((event.clientX - rect.left) / rect.width) * 100
+    const y = ((event.clientY - rect.top) / rect.height) * 100
+    console.log(`x: ${x.toFixed(1)}, y: ${y.toFixed(1)}`)
+  }
+
   async function runSelectedSolver(solver: SolverKey | 'both') {
     if (runningRef.current || goals.length === 0) return
 
@@ -139,12 +182,13 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
     const next = { ...measurements }
+    const input = relevantSets(goals)
 
     if (solver === 'own' || solver === 'both') {
-      next.own = measure(() => setCoverFuerzaBruta(goals, sets))
+      next.own = measure(() => setCoverFuerzaBruta(goals, input))
     }
     if (solver === 'community' || solver === 'both') {
-      next.community = measure(() => communitySolver(goals, sets))
+      next.community = measure(() => communitySolver(goals, input))
     }
 
     setMeasurements(next)
@@ -233,11 +277,11 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
             <h2 id="cover-map-title">Mapa de EPCOT</h2>
             <p>Toca un marcador para elegir o quitar una parada.</p>
             <a className="cover-list-link" href="#cover-places-title">Ir a la lista de paradas ↓</a>
-            <div className="cover-map">
+            <div className="cover-map" onClick={logMapPosition}>
               <img src={mapImage} width="1163" height="1352" alt="Mapa de EPCOT con las paradas seleccionables" />
-              {places.map(({ id, name, x, y }, index) => (
+              {places.map(({ id, name, x, y, covers }, index) => (
                 <button
-                  className="cover-marker"
+                  className={hasGoals && !isRelevant(covers) ? 'cover-marker dimmed' : 'cover-marker'}
                   key={id}
                   type="button"
                   style={{ left: `${x}%`, top: `${y}%` }}
@@ -257,17 +301,35 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
               <div><dt>Experiencias cubiertas</dt><dd>{goals.length - missing.length} <small> / {goals.length}</small></dd></div>
               <div><dt>Paradas elegidas</dt><dd>{selected.length}</dd></div>
             </dl>
-            <ul className="planning-list">
+            <p className="cover-list-hint">
+              {hasGoals
+                ? `${problemSize} de ${places.length} paradas cubren algo de tu lista. Las demás aparecen atenuadas.`
+                : `${places.length} paradas disponibles. Elige experiencias para ver cuáles te sirven.`}
+            </p>
+            <ul className="planning-list cover-places-scroll" tabIndex={0} aria-label="Lista de paradas">
               {places.map(({ id, name, area, covers }, index) => {
                 const chosen = selected.includes(id)
+                const dimmed = hasGoals && !isRelevant(covers)
                 return (
                   <li key={id}>
-                    <button className="planning-row cover-place" type="button" aria-pressed={chosen} onClick={() => togglePlace(id)}>
+                    <button
+                      className={dimmed ? 'planning-row cover-place dimmed' : 'planning-row cover-place'}
+                      type="button"
+                      aria-pressed={chosen}
+                      onClick={() => togglePlace(id)}
+                    >
                       <span className="cover-place-number" aria-hidden="true">{index + 1}</span>
                       <span>
                         <small>{area}</small>
                         <strong>{name}</strong>
-                        <small>{covers.map((goal) => labels.get(goal)).join(' · ')}</small>
+                        <small>
+                          {covers.map((goal, i) => (
+                            <span key={goal}>
+                              {i > 0 && ' · '}
+                              <span className={goals.includes(goal) ? 'cover-tag-goal' : undefined}>{labels.get(goal)}</span>
+                            </span>
+                          ))}
+                        </small>
                       </span>
                       <span className="planning-indicator" aria-hidden="true">{chosen ? '✓' : '+'}</span>
                     </button>

@@ -212,6 +212,24 @@ main.epcot-screen.tsp-screen {
 }
 .tsp-solvers h2 { margin: 0 0 0.75rem; }
 .tsp-solvers p { margin: 0.65rem 0 0; }
+.tsp-solver-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.tsp-solver-results article {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.tsp-solver-results h3 { margin: 0; }
+.tsp-solver-results dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tsp-solver-results dd { margin: 0; font-weight: 700; }
 .tsp-route-heading { margin-top: 1.35rem; padding-top: 0.85rem; border-top: 1px solid var(--line); }
 .tsp-route-list { margin: 0.3rem 0 0; padding: 0; list-style: none; }
 .tsp-route-list small { display: block; color: var(--muted); }

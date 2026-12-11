@@ -60,20 +60,52 @@
     padding: 0;
     border-width: 2px;
     box-shadow: 0 2px 4px #153d3d59;
+    transition: opacity 0.15s ease;
   }
   .cover-marker[aria-pressed="true"],
   .cover-place[aria-pressed="true"] .cover-place-number { border-color: var(--gold-ink); background: var(--gold); }
   .cover-marker[aria-pressed="true"] { z-index: 1; }
+  .cover-marker:hover,
+  .cover-marker:focus-visible { z-index: 2; }
+  .cover-marker:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 2px; }
+
+  /* Paradas que no cubren ninguna experiencia elegida: atenuadas pero seguen siendo seleccionables */
+  .cover-marker.dimmed { opacity: 0.4; }
+  .cover-marker.dimmed:hover,
+  .cover-marker.dimmed:focus-visible,
+  .cover-marker.dimmed[aria-pressed="true"] { opacity: 1; }
+  .cover-place.dimmed { opacity: 0.55; }
+  .cover-place.dimmed:hover,
+  .cover-place.dimmed:focus-visible,
+  .cover-place.dimmed[aria-pressed="true"] { opacity: 1; }
+
   .cover-list-link { display: none; }
+  .cover-list-hint { margin: 0.5rem 0 0.4rem; color: var(--muted); font-size: 0.85rem; }
+
+  /* Con más paradas la lista se desplaza dentro de su propia columna */
+  .cover-places-scroll {
+    max-height: 34rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .cover-places-scroll:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 2px; }
+
   .cover-place { grid-template-columns: auto minmax(0, 1fr) auto; }
   .cover-place small:first-child { font-size: 0.73rem; }
+  .cover-tag-goal { color: var(--pine); font-weight: 700; }
 
   @media (max-width: 54rem) {
     .cover-list-link { display: inline-block; padding: 0.4rem 0; color: var(--ink); font-weight: 700; text-underline-offset: 0.2em; }
     .cover-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cover-places-scroll { max-height: 28rem; }
   }
   @media (max-width: 24rem) {
     .cover-goal { padding-inline: 0.45rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-marker,
+    .cover-run-button { transition: none; }
   }
   .cover-comparison { margin-top: 1.8rem; }
   .cover-comparison-heading {
