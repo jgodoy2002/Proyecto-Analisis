@@ -204,7 +204,14 @@ main.epcot-screen.tsp-screen {
 .tsp-stops button span,
 .tsp-route-list b { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
 .tsp-next-actions { margin-top: 1rem; }
-.tsp-next-actions button:last-child:not(:disabled) { border-color: var(--lake); color: var(--lake-deep); }
+.tsp-solvers {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--lake);
+  border-radius: 0.75rem;
+}
+.tsp-solvers h2 { margin: 0 0 0.75rem; }
+.tsp-solvers p { margin: 0.65rem 0 0; }
 .tsp-route-heading { margin-top: 1.35rem; padding-top: 0.85rem; border-top: 1px solid var(--line); }
 .tsp-route-list { margin: 0.3rem 0 0; padding: 0; list-style: none; }
 .tsp-route-list small { display: block; color: var(--muted); }

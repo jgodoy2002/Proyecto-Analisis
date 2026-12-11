@@ -308,6 +308,19 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
             <li>Vuelve a la entrada y compara tu circuito con el óptimo.</li>
           </ol>
         </details>
+        <section className="tsp-solvers" aria-labelledby="tsp-solvers-title">
+          <h2 id="tsp-solvers-title">Algoritmos TSP</h2>
+          <div className="tsp-toolbar">
+            <button type="button" className="tsp-primary" disabled={visited.length < 2 || pending}
+              onClick={() => startSimulation(true)}>
+              Ejecutar mi algoritmo
+            </button>
+            <button type="button" disabled aria-describedby="tsp-community-status">Ejecutar comunidad</button>
+            <button type="button" disabled aria-describedby="tsp-community-status">Comparar ambos</button>
+          </div>
+          {visited.length < 2 && <p>Agrega una parada para ejecutar Branch &amp; Bound.</p>}
+          <p id="tsp-community-status">La ejecución de la comunidad y la comparación están pendientes de integración.</p>
+        </section>
         <div className="tsp-layout">
           <section className="tsp-workspace" aria-labelledby="tsp-map-title">
             <div className="tsp-map-heading">
@@ -391,7 +404,6 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
                     <button type="button" className={allVisited ? 'tsp-primary' : ''} disabled={pending} onClick={() => openPaths(0, true)}>
                       {allVisited ? 'Elegir el regreso' : 'Regresar con estas paradas'}
                     </button>
-                    <button type="button" disabled={pending} onClick={() => startSimulation(true)}>Simular ruta óptima</button>
                   </div>
                 )}
               </>
