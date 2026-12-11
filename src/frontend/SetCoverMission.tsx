@@ -59,6 +59,41 @@ function relevantSets(goals: number[]): Conjuntos {
   )
 }
 
+// Busca otras coberturas válidas (sin paradas sobrantes), de menor a mayor tamaño.
+// Se calcula aparte del cronómetro, así que no afecta los tiempos medidos.
+function popcount(value: number) {
+  let count = 0
+  for (let rest = value; rest; rest &= rest - 1) count++
+  return count
+}
+
+function findCovers(goals: number[], input: Conjuntos, limit = 3): string[][] {
+  const ids = Object.keys(input)
+  const n = ids.length
+  if (n === 0 || n > 20) return []
+
+  const goalBit = new Map(goals.map((goal, index) => [goal, 1 << index]))
+  const masks = ids.map((id) => [...input[id]].reduce((acc, goal) => acc | (goalBit.get(goal) ?? 0), 0))
+  const full = (1 << goals.length) - 1
+  const cover = new Int32Array(1 << n)
+  const found: number[] = []
+
+  for (let mask = 1; mask < 1 << n; mask++) {
+    const low = mask & -mask
+    cover[mask] = cover[mask ^ low] | masks[31 - Math.clz32(low)]
+    if (cover[mask] !== full) continue
+
+    let minimal = true
+    for (let rest = mask; rest; rest &= rest - 1) {
+      if (cover[mask ^ (rest & -rest)] === full) { minimal = false; break }
+    }
+    if (minimal) found.push(mask)
+  }
+
+  found.sort((a, b) => popcount(a) - popcount(b) || a - b)
+  return found.slice(0, limit).map((mask) => ids.filter((_, index) => mask & (1 << index)))
+}
+
 export type SetCoverResult = string[] | null
 export type SetCoverSolver = (universo: number[], conjuntos: Conjuntos) => SetCoverResult
 
@@ -81,11 +116,16 @@ function formatTime(elapsedMs: number) {
   return `${elapsedMs.toFixed(4)} ms`
 }
 
-function SolverResult({ title, measurement, problemSize }: {
+function SolverResult({ title, measurement, problemSize, candidates }: {
   title: string
   measurement: SolverMeasurement | null
   problemSize: number
+  candidates: string[][]
 }) {
+  const own = measurement?.status === 'ok' ? measurement.result : null
+  const ownKey = own ? [...own].sort().join('|') : null
+  const alternatives = candidates.filter((option) => [...option].sort().join('|') !== ownKey).slice(0, 2)
+
   return (
     <section className="cover-solver-card" aria-label={`Resultado: ${title}`}>
       <div className="cover-solver-heading">
@@ -119,6 +159,22 @@ function SolverResult({ title, measurement, problemSize }: {
                 {measurement.result.map((id) => <li key={id}>{placeNames.get(id)}</li>)}
               </ul>
             </details>
+            {alternatives.length > 0 ? (
+              <details className="cover-alternatives">
+                <summary>Otras opciones ({alternatives.length})</summary>
+                <ol>
+                  {alternatives.map((option, index) => (
+                    <li key={option.join('|')}>
+                      <strong>Opción {index + 2}</strong>
+                      <span>{option.map((id) => placeNames.get(id)).join(' + ')}</span>
+                      <small>{option.length} {option.length === 1 ? 'parada' : 'paradas'}</small>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : (
+              <p className="cover-empty-result">No hay otras combinaciones que cubran tu lista.</p>
+            )}
           </>
         )
       )}
@@ -130,6 +186,7 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
   const [goals, setGoals] = useState<number[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [measurements, setMeasurements] = useState(emptyMeasurements)
+  const [candidates, setCandidates] = useState<string[][]>([])
   const [isRunning, setIsRunning] = useState(false)
   const [runMessage, setRunMessage] = useState('')
   const runningRef = useRef(false)
@@ -149,6 +206,7 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
   function toggleGoal(id: number) {
     setGoals((current) => toggle(current, id))
     setMeasurements(emptyMeasurements)
+    setCandidates([])
     setRunMessage('')
   }
 
@@ -160,6 +218,7 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
     setGoals([])
     setSelected([])
     setMeasurements(emptyMeasurements)
+    setCandidates([])
     setRunMessage('')
   }
 
@@ -192,6 +251,7 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
     }
 
     setMeasurements(next)
+    setCandidates(findCovers(goals, input))
     setRunMessage('Ejecución finalizada. Ambos algoritmos recibieron la misma entrada.')
     runningRef.current = false
     setIsRunning(false)
@@ -385,8 +445,8 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
           {runMessage && <p className="cover-run-message" role="status">{runMessage}</p>}
 
           <div className="cover-solver-grid" aria-busy={isRunning}>
-            <SolverResult title="Fuerza bruta (propio)" measurement={measurements.own} problemSize={problemSize} />
-            <SolverResult title="Greedy · TutorialsPoint" measurement={measurements.community} problemSize={problemSize} />
+            <SolverResult title="Fuerza bruta (propio)" measurement={measurements.own} problemSize={problemSize} candidates={candidates} />
+            <SolverResult title="Greedy · TutorialsPoint" measurement={measurements.community} problemSize={problemSize} candidates={candidates} />
           </div>
 
           {ownOk && communityOk && (
