@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { setCoverFuerzaBruta, type Conjuntos } from '../assets/SetCover/setcover'
+import { setCoverComunidad } from '../assets/SetCover/setcovercomunidad'
+import { measure } from '../shared/statistics'
+import type { Measurement } from '../shared/contracts'
 import './planning-missions.css'
 import './set-cover-mission.css'
-import { setCoverComunidad } from '../assets/SetCover/setcovercomunidad'
 
 const experiences = [
   { id: 1, name: 'Ver una exhibición', label: 'Exhibición' },
@@ -29,40 +31,155 @@ const available = new Set(places.flatMap((place) => place.covers))
 const labels = new Map(experiences.map(({ id, label }) => [id, label]))
 const placeNames = new Map(places.map(({ id, name }) => [id, name]))
 
+export type SetCoverResult = string[] | null
+export type SetCoverSolver = (universo: number[], conjuntos: Conjuntos) => SetCoverResult
+
+type SolverMeasurement = Measurement<SetCoverResult>
+type SolverKey = 'own' | 'community'
+
+interface Props {
+  mapImage: string
+  onBack: () => void
+  communitySolver?: SetCoverSolver
+}
+
+const emptyMeasurements: Record<SolverKey, SolverMeasurement | null> = { own: null, community: null }
+
 function toggle<T>(values: T[], value: T) {
   return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value]
 }
 
-export default function SetCoverMission({ mapImage, onBack, communitySolver = setCoverComunidad }: { mapImage: string; onBack: () => void }) {
+function formatTime(elapsedMs: number) {
+  return `${elapsedMs.toFixed(4)} ms`
+}
+
+function SolverResult({ title, measurement, problemSize }: {
+  title: string
+  measurement: SolverMeasurement | null
+  problemSize: number
+}) {
+  return (
+    <section className="cover-solver-card" aria-label={`Resultado: ${title}`}>
+      <div className="cover-solver-heading">
+        <h4>{title}</h4>
+        <span className="cover-solver-size">n = {problemSize}</span>
+      </div>
+
+      {!measurement && <p className="cover-empty-result">Ejecuta este algoritmo para ver sus resultados.</p>}
+
+      {measurement?.status === 'error' && (
+        <p className="cover-error" role="alert">No se pudo ejecutar: {measurement.message}</p>
+      )}
+
+      {measurement?.status === 'ok' && (
+        measurement.result === null ? (
+          <>
+            <dl className="planning-metrics">
+              <div><dt>Tiempo T(n)</dt><dd>{formatTime(measurement.elapsedMs)}</dd></div>
+            </dl>
+            <p role="status">No existe una cobertura para esta lista.</p>
+          </>
+        ) : (
+          <>
+            <dl className="planning-metrics">
+              <div><dt>Tiempo T(n)</dt><dd>{formatTime(measurement.elapsedMs)}</dd></div>
+              <div><dt>Paradas usadas</dt><dd>{measurement.result.length}</dd></div>
+            </dl>
+            <details open>
+              <summary>Paradas elegidas ({measurement.result.length})</summary>
+              <ul className="planning-result-list">
+                {measurement.result.map((id) => <li key={id}>{placeNames.get(id)}</li>)}
+              </ul>
+            </details>
+          </>
+        )
+      )}
+    </section>
+  )
+}
+
+export default function SetCoverMission({ mapImage, onBack, communitySolver = setCoverComunidad }: Props) {
   const [goals, setGoals] = useState<number[]>([])
   const [selected, setSelected] = useState<string[]>([])
-  const [optimum, setOptimum] = useState<string[] | null>()
+  const [measurements, setMeasurements] = useState(emptyMeasurements)
+  const [isRunning, setIsRunning] = useState(false)
+  const [runMessage, setRunMessage] = useState('')
+  const runningRef = useRef(false)
   const resultHeading = useRef<HTMLHeadingElement>(null)
+
   const covered = new Set(selected.flatMap((id) => [...sets[id]]))
   const missing = goals.filter((id) => !covered.has(id))
   const unavailable = goals.filter((id) => !available.has(id))
-  const won = Boolean(optimum && missing.length === 0 && selected.length === optimum.length)
+  const problemSize = places.length
 
   function toggleGoal(id: number) {
     setGoals((current) => toggle(current, id))
-    setOptimum(undefined)
+    setMeasurements(emptyMeasurements)
+    setRunMessage('')
   }
 
   function togglePlace(id: string) {
     setSelected((current) => toggle(current, id))
-    setOptimum(undefined)
   }
 
   function reset() {
     setGoals([])
     setSelected([])
-    setOptimum(undefined)
+    setMeasurements(emptyMeasurements)
+    setRunMessage('')
   }
 
-  function compare() {
-    setOptimum(setCoverFuerzaBruta(goals, sets))
+  async function runSelectedSolver(solver: SolverKey | 'both') {
+    if (runningRef.current || goals.length === 0) return
+
+    runningRef.current = true
+    setIsRunning(true)
+    setRunMessage('Calculando con la misma lista de experiencias...')
+
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
+    const next = { ...measurements }
+
+    if (solver === 'own' || solver === 'both') {
+      next.own = measure(() => setCoverFuerzaBruta(goals, sets))
+    }
+    if (solver === 'community' || solver === 'both') {
+      next.community = measure(() => communitySolver(goals, sets))
+    }
+
+    setMeasurements(next)
+    setRunMessage('Ejecución finalizada. Ambos algoritmos recibieron la misma entrada.')
+    runningRef.current = false
+    setIsRunning(false)
     requestAnimationFrame(() => resultHeading.current?.focus())
   }
+
+  const ownOk = measurements.own?.status === 'ok' ? measurements.own : null
+  const communityOk = measurements.community?.status === 'ok' ? measurements.community : null
+
+  let sizeVerdict: string | null = null
+  if (ownOk && communityOk) {
+    const ownSize = ownOk.result?.length ?? null
+    const communitySize = communityOk.result?.length ?? null
+    if (ownSize === communitySize) sizeVerdict = 'Ambos algoritmos usaron el mismo número de paradas.'
+    else if (ownSize !== null && communitySize !== null)
+      sizeVerdict = `Fuerza bruta usó ${ownSize} paradas y greedy ${communitySize}: greedy no siempre encuentra el mínimo.`
+  }
+
+  let speedVerdict: string | null = null
+  if (ownOk && communityOk) {
+    const own = ownOk.elapsedMs
+    const community = communityOk.elapsedMs
+    if (Math.abs(own - community) < 0.0001) {
+      speedVerdict = 'Los tiempos medidos fueron prácticamente iguales.'
+    } else if (own < community) {
+      speedVerdict = `Nuestra implementación fue ${(((community - own) / community) * 100).toFixed(2)}% más rápida en esta ejecución.`
+    } else {
+      speedVerdict = `La implementación de la comunidad fue ${(((own - community) / own) * 100).toFixed(2)}% más rápida en esta ejecución.`
+    }
+  }
+
+  const hasResults = Boolean(measurements.own || measurements.community)
 
   return (
     <main className="epcot-screen">
@@ -159,35 +276,69 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
               })}
             </ul>
             <div className="planning-actions">
-              <button className="epcot-back planning-primary cover-calculate" type="button" disabled={goals.length === 0} onClick={compare}>
-                Encontrar el mínimo de paradas
-              </button>
               {(goals.length > 0 || selected.length > 0) && <button className="epcot-back" type="button" onClick={reset}>Reiniciar</button>}
             </div>
-            {optimum !== undefined && (
-              <div className={won ? 'planning-result optimal' : 'planning-result'}>
-                <h3 id="cover-result-title" tabIndex={-1} ref={resultHeading}>
-                  {optimum === null ? 'La lista no se puede cubrir'
-                    : won ? 'Encontraste el mínimo de paradas'
-                      : missing.length ? 'Todavía faltan experiencias' : 'Puedes hacer menos paradas'}
-                </h3>
-                {optimum ? (
-                  <>
-                    <p role="status">{missing.length === 0 ? 'Tu ruta cubre todas tus experiencias.' : `Aún faltan: ${missing.map((id) => labels.get(id)).join(', ')}.`}</p>
-                    <dl className="planning-metrics">
-                      <div><dt>Tus paradas</dt><dd>{selected.length}</dd></div>
-                      <div><dt>Mínimo exacto</dt><dd>{optimum.length}</dd></div>
-                    </dl>
-                    <details open>
-                      <summary>Una cobertura mínima</summary>
-                      <ul className="planning-result-list">{optimum.map((id) => <li key={id}>{placeNames.get(id)}</li>)}</ul>
-                    </details>
-                  </>
-                ) : <p role="status">Faltan opciones para: {unavailable.map((id) => labels.get(id)).join(', ')}.</p>}
-              </div>
-            )}
           </section>
         </div>
+
+        <section className="cover-comparison" aria-labelledby="cover-comparison-title">
+          <div className="cover-comparison-heading">
+            <h2 id="cover-comparison-title">Compara los algoritmos</h2>
+            <span className="cover-problem-size">Tamaño del problema: n = {problemSize}</span>
+          </div>
+
+          <div className="cover-run-actions">
+            <button
+              className="cover-run-button cover-run-primary"
+              type="button"
+              onClick={() => runSelectedSolver('own')}
+              disabled={isRunning || goals.length === 0}
+            >
+              Nuestro algoritmo
+            </button>
+            <button
+              className="cover-run-button"
+              type="button"
+              onClick={() => runSelectedSolver('community')}
+              disabled={isRunning || goals.length === 0}
+            >
+              Algoritmo comunidad
+            </button>
+            <button
+              className="cover-run-button"
+              type="button"
+              onClick={() => runSelectedSolver('both')}
+              disabled={isRunning || goals.length === 0}
+            >
+              {isRunning ? 'Calculando…' : 'Ambos'}
+            </button>
+          </div>
+
+          {unavailable.length > 0 && (
+            <p className="cover-error" role="status">
+              Ningún lugar cubre: {unavailable.map((id) => labels.get(id)).join(', ')}.
+            </p>
+          )}
+
+          {runMessage && <p className="cover-run-message" role="status">{runMessage}</p>}
+
+          <div className="cover-solver-grid" aria-busy={isRunning}>
+            <SolverResult title="Fuerza bruta (propio)" measurement={measurements.own} problemSize={problemSize} />
+            <SolverResult title="Greedy · TutorialsPoint" measurement={measurements.community} problemSize={problemSize} />
+          </div>
+
+          {ownOk && communityOk && (
+            <section className="cover-consistency" aria-live="polite">
+              <h3 ref={resultHeading} tabIndex={-1}>Comparación de resultados</h3>
+              {sizeVerdict && <p>{sizeVerdict}</p>}
+              {speedVerdict && <p className="cover-speed-verdict">{speedVerdict}</p>}
+            </section>
+          )}
+
+          {hasResults && !(ownOk && communityOk) && (
+            <h3 className="cover-visually-hidden" ref={resultHeading} tabIndex={-1}>Resultados actualizados</h3>
+          )}
+        </section>
       </section>
     </main>
   )
