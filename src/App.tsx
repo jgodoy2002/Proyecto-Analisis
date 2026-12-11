@@ -120,7 +120,7 @@ function App() {
   )
 }
 */
-import SetCover from "./componentes/setcover"
+import SetCover from "./componentes/SetCover"
 function App(){
   return <SetCover />;
 }
