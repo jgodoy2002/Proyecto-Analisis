@@ -2,7 +2,7 @@ export interface Item {
   id: number;
   name: string;
   weightKg: number;
-  value: number; // Utilidad del objeto para Disney
+  value: number;
 }
 
 export interface KnapsackResult {
@@ -14,43 +14,42 @@ export interface KnapsackResult {
 }
 
 export function knapsack(items: Item[], capacityKg: number): KnapsackResult {
-  if (!Number.isFinite(capacityKg) || capacityKg < 0) {
-    throw new Error("La capacidad debe ser un número válido y no negativo.");
+  // 1. VALIDACIONES
+  if (!Number.isSafeInteger(capacityKg) || capacityKg < 0) {
+    throw new Error("La capacidad debe ser un número entero de kilogramos.");
   }
 
-  // Convertir a centesimas de kilogramo
-  const capacity = Math.round(capacityKg * 100);
+  const capacity = capacityKg;
 
-  const weights = items.map((item) => Math.round(item.weightKg * 100));
+  items.forEach((item) => {
+    if (!Number.isSafeInteger(item.weightKg) || item.weightKg <= 0) {
+      throw new Error(
+        `El peso de ${item.name} debe ser un número entero de kilogramos.`,
+      );
+    }
 
-  // Validar articulos
-  items.forEach((item, index) => {
-    if (
-      !Number.isFinite(item.weightKg) ||
-      !Number.isFinite(item.value) ||
-      item.weightKg <= 0 ||
-      item.value < 0 ||
-      weights[index] <= 0
-    ) {
-      throw new Error(`Artículo inválido: ${item.name}`);
+    if (!Number.isInteger(item.value) || item.value < 0 || item.value > 100) {
+      throw new Error(
+        `La utilidad de ${item.name} debe ser un número entero entre 0 y 100.`,
+      );
     }
   });
 
   const n = items.length;
 
-  // dp[c] guarda la utilidad maxima para capacidad c
+  // 2. INICIALIZAR PROGRAMACIÓN DINÁMICA
   const dp = new Array<number>(capacity + 1).fill(0);
 
-  // Guardar las decisiones de cada articulo y capacidad
   const decisions = Array.from({ length: n }, () =>
     new Array<boolean>(capacity + 1).fill(false),
   );
 
+  // 3. ALGORITMO KNAPSACK 0/1
   for (let i = 0; i < n; i++) {
-    const weight = weights[i];
+    const weight = items[i].weightKg;
     const value = items[i].value;
 
-    // Recorrer de mayor a menor: Knapsack 0/1
+    // Recorrer capacidades de mayor a menor
     for (let c = capacity; c >= weight; c--) {
       const newValue = dp[c - weight] + value;
 
@@ -61,19 +60,20 @@ export function knapsack(items: Item[], capacityKg: number): KnapsackResult {
     }
   }
 
-  // Reconstruccion usando las decisiones guardadas
+  // 4. RECONSTRUIR ARTÍCULOS SELECCIONADOS
   const selectedItems: Item[] = [];
   let remainingCapacity = capacity;
 
   for (let i = n - 1; i >= 0; i--) {
     if (decisions[i][remainingCapacity]) {
       selectedItems.push(items[i]);
-      remainingCapacity -= weights[i];
+      remainingCapacity -= items[i].weightKg;
     }
   }
 
   selectedItems.reverse();
 
+  // 5. CALCULAR RESULTADOS
   const totalWeightKg = selectedItems.reduce(
     (sum, item) => sum + item.weightKg,
     0,
@@ -81,56 +81,12 @@ export function knapsack(items: Item[], capacityKg: number): KnapsackResult {
 
   const totalUtility = selectedItems.reduce((sum, item) => sum + item.value, 0);
 
+  // 6. DEVOLVER RESULTADO
   return {
     selectedItems,
     totalWeightKg,
     totalUtility,
     capacityKg,
-    remainingCapacityKg: Number((capacityKg - totalWeightKg).toFixed(2)),
+    remainingCapacityKg: capacity - totalWeightKg,
   };
 }
-
-// ========================================
-// PRUEBA: VIAJE A DISNEY
-// ========================================
-
-const itemsDisney: Item[] = [
-  { id: 1, name: "Botella de agua", weightKg: 0.5, value: 90 },
-  { id: 2, name: "Cargador portátil", weightKg: 0.3, value: 100 },
-  { id: 3, name: "Cámara", weightKg: 1.2, value: 75 },
-  { id: 4, name: "Protector solar", weightKg: 0.2, value: 95 },
-  { id: 5, name: "Audífonos", weightKg: 0.2, value: 60 },
-  { id: 6, name: "Suéter", weightKg: 0.8, value: 70 },
-  { id: 7, name: "Snacks", weightKg: 0.4, value: 80 },
-  { id: 8, name: "Gorra", weightKg: 0.15, value: 65 },
-];
-
-const capacityDisney = 2;
-
-const resultado = knapsack(itemsDisney, capacityDisney);
-
-console.log("\n===== KNAPSACK 0/1 - DISNEY =====");
-
-console.log("Capacidad máxima:", resultado.capacityKg, "kg");
-
-console.log("\nArtículos seleccionados:");
-
-resultado.selectedItems.forEach((item) => {
-  console.log(`${item.name} | ${item.weightKg} kg | Utilidad: ${item.value}`);
-});
-
-console.log("\n===== RESULTADOS =====");
-
-console.log("Artículos disponibles:", itemsDisney.length);
-console.log("Artículos seleccionados:", resultado.selectedItems.length);
-console.log("Peso total:", resultado.totalWeightKg, "kg");
-console.log("Utilidad total:", resultado.totalUtility);
-console.log("Capacidad restante:", resultado.remainingCapacityKg, "kg");
-
-console.log("\nArtículos no seleccionados:");
-
-const selectedIds = new Set(resultado.selectedItems.map((item) => item.id));
-
-itemsDisney
-  .filter((item) => !selectedIds.has(item.id))
-  .forEach((item) => console.log(item.name));
