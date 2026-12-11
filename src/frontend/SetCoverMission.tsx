@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { setCoverFuerzaBruta, type Conjuntos } from '../SetCover/setcover'
+import { setCoverFuerzaBruta, type Conjuntos } from '../assets/SetCover/setcover'
 import './planning-missions.css'
 import './set-cover-mission.css'
+import { setCoverComunidad } from '../assets/SetCover/setcovercomunidad'
 
 const experiences = [
   { id: 1, name: 'Ver una exhibición', label: 'Exhibición' },
@@ -32,7 +33,7 @@ function toggle<T>(values: T[], value: T) {
   return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value]
 }
 
-export default function SetCoverMission({ mapImage, onBack }: { mapImage: string; onBack: () => void }) {
+export default function SetCoverMission({ mapImage, onBack, communitySolver = setCoverComunidad }: { mapImage: string; onBack: () => void }) {
   const [goals, setGoals] = useState<number[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [optimum, setOptimum] = useState<string[] | null>()
