@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { solveBranchAndBound } from '../assets/tsp/branchAndBound'
+import { buildCircuitMatrix, simulateSegments, solveCircuit, solvers, type Circuit, type Solver } from './tsp-circuit'
 import { findWalkingPaths, mapHeight, mapNodes, mapWidth, stops, streets, walkingRoutes, type WalkingPath } from './epcot-walking-map'
 import './tsp-mission.css'
 
@@ -10,37 +10,6 @@ const pageSize = 3
 const minutes = new Intl.NumberFormat('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const time = (cost: number) => `${minutes.format(cost / 100)} min`
 const edgePoints = streets.map(({ points }) => points.map((point) => point.join(',')).join(' '))
-
-function solveCircuit(visited: number[]) {
-  const matrix = visited.map((from) => visited.map((to) => walkingRoutes[from][to].cost))
-  const solution = solveBranchAndBound(matrix)
-  const order = [...solution.bestTour, 0].map((index) => visited[index])
-  const paths = order.slice(0, -1).map((from, index) => walkingRoutes[from][order[index + 1]])
-  return { order, paths, cost: solution.bestCost, expanded: solution.nodesExpanded, pruned: solution.nodesPruned }
-}
-
-type Circuit = ReturnType<typeof solveCircuit>
-
-function simulateSegments(circuit: Circuit) {
-  let elapsed = 0
-  return circuit.paths.flatMap((path, leg) => path.edges.flatMap((edge, index) => {
-    const street = streets[edge]
-    const points = street.from === path.nodes[index] ? street.points : [...street.points].reverse()
-    const pieces = points.slice(1).map((to, i) => {
-      const from = points[i]
-      return { from, to, length: Math.hypot(to[0] - from[0], to[1] - from[1]) }
-    })
-    const length = pieces.reduce((sum, piece) => sum + piece.length, 0)
-    let intervalStart = elapsed
-    elapsed += street.cost
-    return pieces.map(({ from, to, length: pieceLength }, i) => {
-      const end = i === pieces.length - 1 ? elapsed : intervalStart + street.cost * pieceLength / length
-      const part = { from, to, start: intervalStart, end, leg }
-      intervalStart = end
-      return part
-    })
-  }))
-}
 
 function pathDescription(path: WalkingPath) {
   const via = path.nodes.slice(1, -1).map((node) => mapNodes.get(node)!.name)
@@ -55,6 +24,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   const [overlap, setOverlap] = useState<Overlap | null>(null)
   const [sort, setSort] = useState(false)
   const [comparison, setComparison] = useState<Circuit | null>(null)
+  const [solverResults, setSolverResults] = useState<Circuit[]>([])
   const [simulation, setSimulation] = useState<{ circuit: Circuit; segments: ReturnType<typeof simulateSegments> } | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -75,6 +45,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     .map((path, index) => ({ path, index: activeOptions.page * pageSize + index })) ?? []
   const chosenPath = options && legs[options.legIndex]?.path
   const pending = Boolean(options && !chosenPath)
+  const canRunSolvers = visited.length > 1 && !pending
   const allVisited = available.length === 0
   const running = playing && simulation !== null && elapsed < simulation.circuit.cost
   const segment = simulation?.segments.find(({ end }) => elapsed <= end) ?? simulation?.segments.at(-1)
@@ -96,8 +67,9 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     return () => window.clearInterval(timer)
   }, [running, simulation])
 
-  function stopSimulation() {
+  function clearSolverResultsAndPlayback() {
     setSimulation(null)
+    setSolverResults([])
     setPlaying(false)
     setElapsed(0)
   }
@@ -123,7 +95,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     const leg = { to: options.target, path: options.paths[index] }
     setLegs((previous) => [...previous.slice(0, options.legIndex), leg])
     setOverlap(null)
-    stopSimulation()
+    clearSolverResultsAndPlayback()
     setComparison(leg.to === 0 ? comparison ?? solveCircuit(visited) : null)
     if (leg.to === 0) {
       setEditingReturn(false)
@@ -135,7 +107,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     if (!pending) {
       setLegs((previous) => previous.slice(0, -1))
       setComparison(null)
-      stopSimulation()
+      clearSolverResultsAndPlayback()
     }
     setOptions(null)
     setOverlap(null)
@@ -146,17 +118,25 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     setOptions(null)
     setOverlap(null)
     setComparison(null)
-    stopSimulation()
+    clearSolverResultsAndPlayback()
   }
 
-  function startSimulation(fromResults = false) {
-    const circuit = comparison ?? solveCircuit(visited)
+  function playCircuit(circuit: Circuit) {
     setSimulation({ circuit, segments: simulateSegments(circuit) })
     setElapsed(0)
     setPlaying(true)
     setEditingReturn(false)
     setOverlap(null)
-    if (fromResults) mapHeading.current?.focus()
+    mapHeading.current?.focus()
+  }
+
+  function runSolvers(selection: Solver | 'both') {
+    const matrix = buildCircuitMatrix(visited)
+    const selected: Solver[] = selection === 'both' ? ['own', 'community'] : [selection]
+    const results = selected.map((solver) => solveCircuit(visited, solver, matrix))
+    clearSolverResultsAndPlayback()
+    setSolverResults(results)
+    if (selection !== 'both') playCircuit(results[0])
   }
 
   function renderOptions(inDialog = false) {
@@ -311,15 +291,32 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
         <section className="tsp-solvers" aria-labelledby="tsp-solvers-title">
           <h2 id="tsp-solvers-title">Algoritmos TSP</h2>
           <div className="tsp-toolbar">
-            <button type="button" className="tsp-primary" disabled={visited.length < 2 || pending}
-              onClick={() => startSimulation(true)}>
+            <button type="button" className="tsp-primary" disabled={!canRunSolvers}
+              onClick={() => runSolvers('own')}>
               Ejecutar mi algoritmo
             </button>
-            <button type="button" disabled aria-describedby="tsp-community-status">Ejecutar comunidad</button>
-            <button type="button" disabled aria-describedby="tsp-community-status">Comparar ambos</button>
+            <button type="button" disabled={!canRunSolvers} onClick={() => runSolvers('community')}>Ejecutar comunidad</button>
+            <button type="button" disabled={!canRunSolvers} onClick={() => runSolvers('both')}>Comparar ambos</button>
           </div>
-          {visited.length < 2 && <p>Agrega una parada para ejecutar Branch &amp; Bound.</p>}
-          <p id="tsp-community-status">La ejecución de la comunidad y la comparación están pendientes de integración.</p>
+          {visited.length < 2 && <p>Agrega una parada para ejecutar los algoritmos.</p>}
+          {solverResults.length > 0 && (
+            <div className="tsp-solver-results" aria-label="Resultados de los algoritmos">
+              {solverResults.map((result) => (
+                <article key={result.solver}>
+                  <h3>{solvers[result.solver].label}</h3>
+                  <dl>
+                    <div><dt>Duración del recorrido</dt><dd>{time(result.cost)}</dd></div>
+                    <div><dt>Tiempo de cálculo</dt><dd>{minutes.format(result.runtime)} ms</dd></div>
+                    <div><dt>Nodos explorados</dt><dd>{result.expanded}</dd></div>
+                    <div><dt>Nodos podados</dt><dd>{result.pruned}</dd></div>
+                  </dl>
+                  <div className="tsp-toolbar">
+                    <button type="button" onClick={() => playCircuit(result)}>Simular recorrido</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
         <div className="tsp-layout">
           <section className="tsp-workspace" aria-labelledby="tsp-map-title">
@@ -333,14 +330,14 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
               <div className="tsp-legend">
                 {legs.length > 0 && <span className="tsp-legend-player">Mi ruta</span>}
                 {activeOptions && <span className="tsp-legend-options">Opciones</span>}
-                {(comparison || simulation) && <span className="tsp-legend-optimal">Ruta óptima</span>}
+                {(comparison || simulation) && <span className="tsp-legend-optimal">{simulation ? solvers[simulation.circuit.solver].label : 'Ruta óptima'}</span>}
               </div>
             )}
             {renderOptions()}
             {drawMap()}
             {simulation && (
               <section className="tsp-simulation" aria-label="Simulación de la ruta óptima">
-                <h3>Simulación de la ruta óptima</h3>
+                <h3>Simulación · {solvers[simulation.circuit.solver].label}</h3>
                 <p>{elapsed === simulation.circuit.cost ? 'Simulación terminada. Volviste a la Entrada principal.' : `Próxima parada: ${stops[simulation.circuit.order[(segment?.leg ?? 0) + 1]].name}`}</p>
                 <progress max={simulation.circuit.cost} value={elapsed} aria-label="Progreso de la simulación" />
                 <p>{time(elapsed)} de {time(simulation.circuit.cost)} simulados</p>
@@ -364,7 +361,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
                   <div><dt>Óptimo comprobado</dt><dd>{time(comparison.cost)}</dd></div>
                 </dl>
                 <div className="tsp-toolbar">
-                  <button type="button" className="tsp-primary" onClick={() => startSimulation(true)}>Simular ruta óptima</button>
+                  <button type="button" className="tsp-primary" onClick={() => playCircuit(comparison)}>Simular ruta óptima</button>
                   {options && (
                     <button type="button" aria-pressed={editingReturn} onClick={() => {
                       setEditingReturn(!editingReturn)

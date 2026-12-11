@@ -33,10 +33,34 @@ export type KnapsackSolver = (
 
 type SolverMeasurement = Measurement<KnapsackResult>;
 type SolverKey = "own" | "community";
+type SolverMeasurements = Record<SolverKey, SolverMeasurement | null>;
+const emptyMeasurements: SolverMeasurements = { own: null, community: null };
 
 interface Props {
   onBack: () => void;
   communitySolver?: KnapsackSolver;
+}
+
+function compareMeasurements({ own, community }: SolverMeasurements) {
+  if (own?.status !== "ok" || community?.status !== "ok") {
+    return { resultsMatch: null, speedVerdict: null };
+  }
+
+  const resultsMatch = own.result.totalUtility === community.result.totalUtility;
+  const difference = Math.abs(own.elapsedMs - community.elapsedMs);
+
+  if (difference < 0.0001) {
+    return { resultsMatch, speedVerdict: "Los tiempos medidos fueron prácticamente iguales." };
+  }
+
+  const ownIsFaster = own.elapsedMs < community.elapsedMs;
+  const slowerTime = Math.max(own.elapsedMs, community.elapsedMs);
+  const improvement = slowerTime > 0 ? (difference / slowerTime) * 100 : 0;
+  const winner = ownIsFaster ? "Nuestra implementación" : "La implementación de la comunidad";
+  return {
+    resultsMatch,
+    speedVerdict: winner + " fue " + improvement.toFixed(2) + "% más rápida en esta ejecución.",
+  };
 }
 
 function formatTime(elapsedMs: number) {
@@ -111,7 +135,7 @@ function SolverResult({
 
             {measurement.result.selectedItems.length > 0 ? (
               <ul className="planning-result-list">
-                {measurement.result.selectedItems.map((item: Item) => (
+                {measurement.result.selectedItems.map((item) => (
                   <li key={item.id}>
                     {item.name} · {kilograms.format(item.weightKg)} kg ·{" "}
                     {item.value} pts
@@ -138,12 +162,7 @@ export default function KnapsackMission({
   const [newWeight, setNewWeight] = useState("");
   const [newUtility, setNewUtility] = useState("");
 
-  const [measurements, setMeasurements] = useState<
-    Record<SolverKey, SolverMeasurement | null>
-  >({
-    own: null,
-    community: null,
-  });
+  const [measurements, setMeasurements] = useState(emptyMeasurements);
 
   const [isRunning, setIsRunning] = useState(false);
   const [formError, setFormError] = useState("");
@@ -208,7 +227,7 @@ export default function KnapsackMission({
     setNewName("");
     setNewWeight("");
     setNewUtility("");
-    setMeasurements({ own: null, community: null });
+    setMeasurements(emptyMeasurements);
 
     setRunMessage(
       "Artículo agregado. Ejecuta nuevamente los algoritmos para comparar la nueva entrada.",
@@ -217,7 +236,7 @@ export default function KnapsackMission({
 
   function removeItem(id: number) {
     setItems((current) => current.filter((item) => item.id !== id));
-    setMeasurements({ own: null, community: null });
+    setMeasurements(emptyMeasurements);
     setRunMessage(
       "La lista cambió. Ejecuta nuevamente los algoritmos para comparar la nueva entrada.",
     );
@@ -225,7 +244,7 @@ export default function KnapsackMission({
 
   function resetItems() {
     setItems([]);
-    setMeasurements({ own: null, community: null });
+    setMeasurements(emptyMeasurements);
     setRunMessage("Lista vacía. Agrega artículos para comenzar.");
   }
 
@@ -246,7 +265,8 @@ export default function KnapsackMission({
       return;
     }
 
-    if ((solver === "community" || solver === "both") && !communitySolver) {
+    const includesCommunity = solver !== "own";
+    if (includesCommunity && !communitySolver) {
       setRunMessage(
         "La implementación de la comunidad todavía no está conectada.",
       );
@@ -263,16 +283,13 @@ export default function KnapsackMission({
       requestAnimationFrame(() => resolve()),
     );
 
-    const nextMeasurements: Record<SolverKey, SolverMeasurement | null> = {
-      own: measurements.own,
-      community: measurements.community,
-    };
+    const nextMeasurements = { ...measurements };
 
-    if (solver === "own" || solver === "both") {
+    if (solver !== "community") {
       nextMeasurements.own = measure(() => knapsack(items, parsedCapacity));
     }
 
-    if ((solver === "community" || solver === "both") && communitySolver) {
+    if (includesCommunity && communitySolver) {
       nextMeasurements.community = measure(() =>
         communitySolver(items, parsedCapacity),
       );
@@ -292,46 +309,7 @@ export default function KnapsackMission({
     requestAnimationFrame(() => resultHeading.current?.focus());
   }
 
-  const ownResult =
-    measurements.own?.status === "ok" ? measurements.own.result : null;
-
-  const communityResult =
-    measurements.community?.status === "ok"
-      ? measurements.community.result
-      : null;
-
-  const resultsMatch =
-    ownResult && communityResult
-      ? ownResult.totalUtility === communityResult.totalUtility
-      : null;
-
-  const ownTime =
-    measurements.own?.status === "ok" ? measurements.own.elapsedMs : null;
-
-  const communityTime =
-    measurements.community?.status === "ok"
-      ? measurements.community.elapsedMs
-      : null;
-
-  let speedVerdict: string | null = null;
-
-  if (ownTime !== null && communityTime !== null) {
-    if (Math.abs(ownTime - communityTime) < 0.0001) {
-      speedVerdict = "Los tiempos medidos fueron prácticamente iguales.";
-    } else if (ownTime < communityTime) {
-      const improvement =
-        communityTime > 0
-          ? ((communityTime - ownTime) / communityTime) * 100
-          : 0;
-
-      speedVerdict = `Nuestra implementación fue ${improvement.toFixed(2)}% más rápida en esta ejecución.`;
-    } else {
-      const improvement =
-        ownTime > 0 ? ((ownTime - communityTime) / ownTime) * 100 : 0;
-
-      speedVerdict = `La implementación de la comunidad fue ${improvement.toFixed(2)}% más rápida en esta ejecución.`;
-    }
-  }
+  const { resultsMatch, speedVerdict } = compareMeasurements(measurements);
 
   return (
     <main className="epcot-screen">
@@ -394,7 +372,7 @@ export default function KnapsackMission({
                   const nextValue = event.target.value;
                   if (/^\d*$/.test(nextValue)) {
                     setCapacityKg(nextValue);
-                    setMeasurements({ own: null, community: null });
+                    setMeasurements(emptyMeasurements);
                   }
                 }}
                 aria-describedby="knapsack-capacity-help"
