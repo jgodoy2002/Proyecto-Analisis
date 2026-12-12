@@ -1,4 +1,4 @@
-# Laboratorio de decisiones · Misión EPCOT
+# Misión EPCOT
 
 Aplicación educativa de análisis de algoritmos ambientada en EPCOT. Desde el menú puedes resolver tres misiones, ejecutar la implementación del equipo y la de la comunidad con la misma entrada y comparar sus resultados y tiempos de cálculo.
 
