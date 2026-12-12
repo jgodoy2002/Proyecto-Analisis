@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from 'react'
-import { setCoverFuerzaBruta, type Conjuntos } from '../assets/SetCover/setcover'
+import { setCover, type Conjuntos } from '../assets/SetCover/setcover'
 import { setCoverComunidad } from '../assets/SetCover/setcovercomunidad'
 import { measure } from '../shared/statistics'
 import type { Measurement } from '../shared/contracts'
@@ -244,7 +244,7 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
     const input = relevantSets(goals)
 
     if (solver === 'own' || solver === 'both') {
-      next.own = measure(() => setCoverFuerzaBruta(goals, input))
+      next.own = measure(() => setCover(goals, input))
     }
     if (solver === 'community' || solver === 'both') {
       next.community = measure(() => communitySolver(goals, input))
@@ -445,7 +445,7 @@ export default function SetCoverMission({ mapImage, onBack, communitySolver = se
           {runMessage && <p className="cover-run-message" role="status">{runMessage}</p>}
 
           <div className="cover-solver-grid" aria-busy={isRunning}>
-            <SolverResult title="Fuerza bruta (propio)" measurement={measurements.own} problemSize={problemSize} candidates={candidates} />
+            <SolverResult title="Greedy (propio)" measurement={measurements.own} problemSize={problemSize} candidates={candidates} />
             <SolverResult title="Greedy · TutorialsPoint" measurement={measurements.community} problemSize={problemSize} candidates={candidates} />
           </div>
 
