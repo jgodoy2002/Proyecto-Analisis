@@ -1,30 +1,33 @@
 export type Conjuntos = Record<string, Set<number>>;
 
-export function setCover(universo:number[], conjuntos:Conjuntos) : string[] | null{
-    const falta = new Set(universo);
-    const seleccionado: string[] = [];
-    const disponibles = new Set(Object.keys(conjuntos));
-    while (falta.size > 0){
+export function setCover(universo: number[], conjuntos: Conjuntos): string[] | null {
+    const nombres = Object.keys(conjuntos);
+    const pendientes = new Set(universo);
+    const contenidoEn = new Map<number, string[]>();
+    const cuenta: Record<string, number> = {};
+    for (const n of nombres) {
+        cuenta[n] = 0;
+        for (const x of conjuntos[n]) {
+            if (!pendientes.has(x)) continue;
+            cuenta[n]++;
+            if (!contenidoEn.has(x)) contenidoEn.set(x, []);
+            contenidoEn.get(x)!.push(n);
+        }
+    }
+    const resultado: string[] = [];
+    while (pendientes.size > 0) {
         let mejor: string | null = null;
-        let mejorCuenta = 0;
-        for (const nombre of disponibles){
-            let cuenta = 0;
-            for (const x of conjuntos[nombre]){
-                if(falta.has(x)) 
-                    cuenta++;
-            }
-            if(cuenta>mejorCuenta){
-                mejorCuenta = cuenta;
-                mejor = nombre;
-            }
+        for (const n of nombres) {
+            if (cuenta[n] > 0 && (mejor === null || cuenta[n] > cuenta[mejor])) mejor = n;
         }
         if (mejor === null) return null;
-        seleccionado.push(mejor);
-        disponibles.delete(mejor);
-        for(const x of conjuntos[mejor])
-            falta.delete(x);
+        resultado.push(mejor);
+        for (const x of conjuntos[mejor]) {
+            if (!pendientes.delete(x)) continue;
+            for (const n of contenidoEn.get(x)!) cuenta[n]--;
+        }
     }
-    return seleccionado;
+    return resultado;
 }
 /*
 function* combinaciones(
