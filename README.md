@@ -39,12 +39,10 @@ Abre la URL que Vite muestra en la terminal. Normalmente es `http://localhost:51
 ```sh
 pnpm lint
 pnpm build
-pnpm test
 ```
 
 `pnpm lint` revisa el código. `pnpm build` comprueba los tipos y genera la compilación de producción en `dist/`. Puedes abrir esa compilación con `pnpm preview`.
 
-En esta rama, `pnpm test` ejecuta el buscador de pruebas de Node.js y actualmente encuentra cero pruebas. Usa los pasos de la sección anterior para verificar cada misión.
 
 ## Estructura del proyecto
 
