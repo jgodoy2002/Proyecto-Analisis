@@ -1,12 +1,28 @@
+import { measureGame } from '../shared/statistics.ts'
 import { solveBranchAndBound } from '../assets/tsp/branchAndBound.ts'
 import { solveBranchAndBoundComunidad } from '../assets/tsp/branchAndBoundComunidad.ts'
-import { streets, walkingRoutes } from './epcot-walking-map.ts'
+import { streets, walkingRoutes, type WalkingPath } from './epcot-walking-map.ts'
 
 export const solvers = {
-  own: { label: 'Mi algoritmo', solve: solveBranchAndBound },
+  own: { label: 'Algoritmo del equipo', solve: solveBranchAndBound },
   community: { label: 'Algoritmo de la comunidad', solve: solveBranchAndBoundComunidad },
 }
 export type Solver = keyof typeof solvers
+export type Leg = { to: number; path: WalkingPath }
+
+export function playerRoute(legs: Leg[]) {
+  return {
+    order: [0, ...legs.map(leg => leg.to)],
+    paths: legs.map(leg => leg.path),
+    cost: legs.reduce((sum, leg) => sum + leg.path.cost, 0),
+  }
+}
+
+export function circuitOrder(visited: number[], bestTour: number[]) {
+  return [...bestTour.map(index => visited[index]), visited[0]]
+}
+
+export type Route = ReturnType<typeof playerRoute>
 
 export function buildCircuitMatrix(visited: number[]) {
   return visited.map((from) => visited.map((to) => walkingRoutes[from][to].cost))
@@ -17,17 +33,17 @@ export function solveCircuit(
   solver: Solver = 'own',
   matrix = buildCircuitMatrix(visited),
 ) {
-  const start = performance.now()
-  const solution = solvers[solver].solve(matrix)
-  const runtime = performance.now() - start
-  const order = [...solution.bestTour, 0].map((index) => visited[index])
-  const paths = order.slice(0, -1).map((from, index) => walkingRoutes[from][order[index + 1]])
+  const sample = measureGame(() => solvers[solver].solve(matrix))
+  if (sample.status === 'error') throw new Error(sample.message)
+  const { result: solution, elapsedMs: runtime } = sample
+  const order = circuitOrder(visited, solution.bestTour)
+  const paths = order.slice(1).map((to, i) => walkingRoutes[order[i]][to])
   return { order, paths, cost: solution.bestCost, expanded: solution.nodesExpanded, pruned: solution.nodesPruned, solver, runtime }
 }
 
 export type Circuit = ReturnType<typeof solveCircuit>
 
-export function simulateSegments(circuit: Circuit) {
+export function simulateSegments(circuit: Route) {
   let elapsed = 0
   return circuit.paths.flatMap((path, leg) => path.edges.flatMap((edge, index) => {
     const street = streets[edge]

@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { buildCircuitMatrix, simulateSegments, solveCircuit, solvers, type Circuit, type Solver } from './tsp-circuit'
+import GameTiming from './GameTiming'
+import { formatTime } from '../shared/statistics'
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { buildCircuitMatrix, circuitOrder, playerRoute, simulateSegments, solveCircuit, solvers, type Circuit, type Leg, type Route, type Solver } from './tsp-circuit'
 import { findWalkingPaths, mapHeight, mapNodes, mapWidth, stops, streets, walkingRoutes, type WalkingPath } from './epcot-walking-map'
 import './tsp-mission.css'
 
-type Leg = { to: number; path: WalkingPath }
+type Mode = 'player' | 'optimal' | Solver
+type Playback = { mode: Mode; circuit: Route }
+function preparePlayback({ mode, circuit }: Playback, queue: Playback[] = []) {
+  return { mode, circuit, queue, segments: simulateSegments(circuit) }
+}
+const routeLabels = { player: 'Mi ruta', optimal: 'Ruta óptima', own: solvers.own.label, community: 'Ruta de la comunidad' }
 type Options = { target: number; legIndex: number; paths: WalkingPath[]; page: number }
 type Overlap = { indices: number[]; x: number; y: number }
 const pageSize = 3
@@ -25,21 +32,24 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   const [sort, setSort] = useState(false)
   const [comparison, setComparison] = useState<Circuit | null>(null)
   const [solverResults, setSolverResults] = useState<Circuit[]>([])
-  const [simulation, setSimulation] = useState<{ circuit: Circuit; segments: ReturnType<typeof simulateSegments> } | null>(null)
+  const [simulation, setSimulation] = useState<ReturnType<typeof preparePlayback> | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [playing, setPlaying] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const mapHeading = useRef<HTMLHeadingElement>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
 
-  const visited = [0, ...legs.filter(({ to }) => to !== 0).map(({ to }) => to)]
+  const visited = useMemo(() => [0, ...legs.filter(({ to }) => to !== 0).map(({ to }) => to)], [legs])
+  const matrix = useMemo(() => buildCircuitMatrix(visited), [visited])
+  const calculateRoute = useCallback(() => solvers.own.solve(matrix), [matrix])
   const closed = legs.at(-1)?.to === 0
   const current = closed ? 0 : visited.at(-1)!
-  const total = legs.reduce((sum, { path }) => sum + path.cost, 0)
+  const manual = useMemo(() => playerRoute(legs), [legs])
+  const total = manual.cost
   const available = stops.flatMap((stop, index) => visited.includes(index) ? [] : [{ ...stop, index, cost: walkingRoutes[current][index].cost }])
   if (sort) available.sort((a, b) => a.cost - b.cost)
 
-  const activeOptions = !closed || editingReturn ? options : null
+  const activeOptions = !simulation && (!closed || editingReturn) ? options : null
   const visible = activeOptions?.paths
     .slice(activeOptions.page * pageSize, (activeOptions.page + 1) * pageSize)
     .map((path, index) => ({ path, index: activeOptions.page * pageSize + index })) ?? []
@@ -48,7 +58,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   const canRunSolvers = visited.length > 1 && !pending
   const allVisited = available.length === 0
   const running = playing && simulation !== null && elapsed < simulation.circuit.cost
-  const segment = simulation?.segments.find(({ end }) => elapsed <= end) ?? simulation?.segments.at(-1)
+  const segment = simulation?.segments.find(({ end }) => elapsed < end) ?? simulation?.segments.at(-1)
   const mapTitle = closed && editingReturn ? 'Edita el sendero de regreso'
     : pending ? 'Elige un sendero'
     : closed ? 'Tu circuito en el mapa'
@@ -60,21 +70,41 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
         : `Desde ${stops[current].name}, elige un marcador o una atracción de la lista.`
 
   useEffect(() => {
-    if (!running || !simulation) return
-    const timer = window.setInterval(() => {
-      setElapsed((value) => Math.min(value + 55, simulation.circuit.cost))
-    }, 40)
-    return () => window.clearInterval(timer)
-  }, [running, simulation])
+    if (!playing || !simulation) return
+    if (!running) {
+      const [next, ...rest] = simulation.queue
+      if (!next) return
+      const timer = window.setTimeout(() => {
+        setSimulation(preparePlayback(next, rest))
+        setElapsed(0)
+      }, 1000)
+      return () => window.clearTimeout(timer)
+    }
+    const duration = simulation.circuit.cost
+    let previous = performance.now()
+    let frame = requestAnimationFrame(advance)
+    function advance(now: number) {
+      const delta = Math.min(80, Math.max(0, now - previous))
+      previous = now
+      setElapsed(value => Math.min(value + delta * 0.55, duration))
+      frame = requestAnimationFrame(advance)
+    }
+    return () => cancelAnimationFrame(frame)
+  }, [running, playing, simulation])
 
-  function clearSolverResultsAndPlayback() {
+  function stopPlayback() {
     setSimulation(null)
-    setSolverResults([])
     setPlaying(false)
     setElapsed(0)
   }
 
+  function clearSolverResultsAndPlayback() {
+    stopPlayback()
+    setSolverResults([])
+  }
+
   function openPaths(target: number, fromItinerary = false) {
+    clearSolverResultsAndPlayback()
     setOptions({
       target,
       legIndex: legs.length,
@@ -96,7 +126,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     setLegs((previous) => [...previous.slice(0, options.legIndex), leg])
     setOverlap(null)
     clearSolverResultsAndPlayback()
-    setComparison(leg.to === 0 ? comparison ?? solveCircuit(visited) : null)
+    setComparison(leg.to === 0 ? comparison ?? solveCircuit(visited, 'own', matrix) : null)
     if (leg.to === 0) {
       setEditingReturn(false)
       if (!dialog.current?.open) requestAnimationFrame(() => resultHeading.current?.focus())
@@ -104,6 +134,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   }
 
   function undo() {
+    setEditingReturn(false)
     if (!pending) {
       setLegs((previous) => previous.slice(0, -1))
       setComparison(null)
@@ -114,6 +145,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
   }
 
   function reset() {
+    setEditingReturn(false)
     setLegs([])
     setOptions(null)
     setOverlap(null)
@@ -121,22 +153,36 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     clearSolverResultsAndPlayback()
   }
 
-  function playCircuit(circuit: Circuit) {
-    setSimulation({ circuit, segments: simulateSegments(circuit) })
+  function playCircuit(circuit: Route, mode: Mode, queue: Playback[] = []) {
+    setSimulation(preparePlayback({ mode, circuit }, queue))
     setElapsed(0)
     setPlaying(true)
     setEditingReturn(false)
     setOverlap(null)
-    mapHeading.current?.focus()
+    mapHeading.current?.focus({ preventScroll: true })
+    mapHeading.current?.scrollIntoView({ block: 'start' })
+  }
+
+  function playSelection(mode: 'player' | 'optimal' | 'community' | 'all') {
+    if (mode === 'player') return playCircuit(manual, mode)
+    const teamRoute = () => comparison ?? solverResults.find(result => result.solver === 'own') ?? solveCircuit(visited, 'own', matrix)
+    if (mode === 'optimal') return playCircuit(teamRoute(), mode)
+    const community = solverResults.find(result => result.solver === 'community') ?? solveCircuit(visited, 'community', matrix)
+    if (mode === 'all') {
+      return playCircuit(manual, 'player', [
+        { mode: 'optimal', circuit: teamRoute() },
+        { mode: 'community', circuit: community },
+      ])
+    }
+    playCircuit(community, mode)
   }
 
   function runSolvers(selection: Solver | 'both') {
-    const matrix = buildCircuitMatrix(visited)
     const selected: Solver[] = selection === 'both' ? ['own', 'community'] : [selection]
     const results = selected.map((solver) => solveCircuit(visited, solver, matrix))
     clearSolverResultsAndPlayback()
     setSolverResults(results)
-    if (selection !== 'both') playCircuit(results[0])
+    if (selection !== 'both') playCircuit(results[0], selection)
   }
 
   function renderOptions(inDialog = false) {
@@ -184,7 +230,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
     for (const { path, index } of visible) {
       for (const edge of path.edges) hitStreets.set(edge, [...(hitStreets.get(edge) ?? []), index])
     }
-    const best = simulation?.circuit ?? comparison
+    const best = simulation ? (simulation.mode === 'player' ? null : simulation.circuit) : comparison
     const fraction = segment ? Math.max(0, Math.min(1, (elapsed - segment.start) / (segment.end - segment.start))) : 0
 
     return (
@@ -195,7 +241,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
           {best?.paths.flatMap(({ edges }) => edges).map((edge, index) => (
             <polyline className="tsp-line tsp-optimal" key={`best-${index}`} points={edgePoints[edge]} />
           ))}
-          {legs.flatMap(({ path }) => path.edges).map((edge, index) => (
+          {(!simulation || simulation.mode === 'player') && legs.flatMap(({ path }) => path.edges).map((edge, index) => (
             <polyline className="tsp-line tsp-player" key={`player-${index}`} points={edgePoints[edge]} />
           ))}
           {visible.flatMap(({ path, index }) => path.edges.map((edge) => (
@@ -208,7 +254,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
             <polyline className="tsp-hit" key={edge} points={edgePoints[edge]} onClick={(event) => selectStreet(event, indices)} />
           ))}
           {stops.map(({ id, name, x, y }, index) => {
-            const rank = visited.indexOf(index)
+            const rank = (simulation?.circuit.order ?? visited).indexOf(index)
             const canChoose = !closed && (index === 0 ? legs.length > 0 : rank < 0)
             return (
               <g key={id} className={rank >= 0 ? 'tsp-pin visited' : 'tsp-pin'} transform={`translate(${x} ${y})`}
@@ -273,7 +319,7 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
           <header className="tsp-heading">
             <span>Problema del viajante · TSP</span>
             <h1>Recorre EPCOT</h1>
-            <p>Visita las 11 atracciones por los senderos y vuelve a la Entrada principal.</p>
+            <p>Elige las atracciones que quieras visitar y vuelve a la entrada.</p>
           </header>
           <dl className="tsp-stats" aria-label="Progreso del circuito">
             <div><dt>Paradas visitadas</dt><dd>{visited.length - 1}<small> / {stops.length - 1}</small></dd></div>
@@ -285,15 +331,30 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
           <ol>
             <li>Elige una atracción en el mapa o en la lista.</li>
             <li>Toca la línea del sendero que quieres seguir.</li>
-            <li>Vuelve a la entrada y compara tu circuito con el óptimo.</li>
+            <li>Consulta la ruta óptima de las paradas confirmadas en «Tu partida». Puedes volver a la entrada en cualquier momento.</li>
           </ol>
         </details>
+        {visited.length > 1 && (
+          <GameTiming
+            input={`${visited.length - 1} ${visited.length === 2 ? 'atracción' : 'atracciones'} + entrada`}
+            detail={['Entrada', ...legs.map(({ to, path }) => stops[to].name + ' (' + time(path.cost) + ')')].join(' → ')}
+            calculate={calculateRoute}
+            label="Circuito mínimo · Branch and Bound del equipo"
+            format={({ bestCost }) => time(bestCost)}
+            renderResult={({ bestTour }) => (
+              <p className="tsp-selected-order" aria-live="polite">
+                <strong>Ruta óptima para tu selección</strong>
+                {circuitOrder(visited, bestTour).map(index => stops[index].name).join(' → ')}
+              </p>
+            )}
+          />
+        )}
         <section className="tsp-solvers" aria-labelledby="tsp-solvers-title">
           <h2 id="tsp-solvers-title">Algoritmos TSP</h2>
           <div className="tsp-toolbar">
             <button type="button" className="tsp-primary" disabled={!canRunSolvers}
               onClick={() => runSolvers('own')}>
-              Ejecutar mi algoritmo
+              Ejecutar algoritmo del equipo
             </button>
             <button type="button" disabled={!canRunSolvers} onClick={() => runSolvers('community')}>Ejecutar comunidad</button>
             <button type="button" disabled={!canRunSolvers} onClick={() => runSolvers('both')}>Comparar ambos</button>
@@ -306,12 +367,13 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
                   <h3>{solvers[result.solver].label}</h3>
                   <dl>
                     <div><dt>Duración del recorrido</dt><dd>{time(result.cost)}</dd></div>
-                    <div><dt>Tiempo de cálculo</dt><dd>{minutes.format(result.runtime)} ms</dd></div>
+                    <div><dt>Tiempo de cálculo</dt><dd>{formatTime(result.runtime)}</dd></div>
                     <div><dt>Nodos explorados</dt><dd>{result.expanded}</dd></div>
                     <div><dt>Nodos podados</dt><dd>{result.pruned}</dd></div>
                   </dl>
+                  <p>{result.order.map(index => stops[index].name).join(' → ')}</p>
                   <div className="tsp-toolbar">
-                    <button type="button" onClick={() => playCircuit(result)}>Simular recorrido</button>
+                    <button type="button" onClick={() => playCircuit(result, result.solver)}>Simular recorrido</button>
                   </div>
                 </article>
               ))}
@@ -321,30 +383,46 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
         <div className="tsp-layout">
           <section className="tsp-workspace" aria-labelledby="tsp-map-title">
             <div className="tsp-map-heading">
-              <h2 id="tsp-map-title" tabIndex={-1} ref={mapHeading}>{mapTitle}</h2>
+              <h2 id="tsp-map-title" tabIndex={-1} ref={mapHeading}>{simulation ? routeLabels[simulation.mode] : mapTitle}</h2>
               <button type="button" className="tsp-text-button" onClick={() => { setOverlap(null); dialog.current?.showModal() }}>Ampliar mapa <span aria-hidden="true">↗</span></button>
             </div>
-            <p className="tsp-map-instruction" role="status">{mapInstruction}</p>
+            {canRunSolvers && (
+              <div className="tsp-toolbar tsp-replays" role="group" aria-label="Simular recorrido">
+                <strong>Simular</strong>
+                {(['player', 'optimal', 'community'] as const).map(mode => (
+                  <button key={mode} type="button" aria-pressed={simulation?.mode === mode}
+                    onClick={() => playSelection(mode)}>{routeLabels[mode]}</button>
+                ))}
+                <button type="button" className="tsp-primary" onClick={() => playSelection('all')}>Ver las tres en orden</button>
+              </div>
+            )}
+            <p className="tsp-map-instruction" role="status">
+              {simulation ? simulation.circuit.order.map(index => stops[index].name).join(' → ') + ' · ' + time(simulation.circuit.cost) : mapInstruction}
+            </p>
             {!closed && <a className="tsp-mobile-link" href="#tsp-stops-title">Ir al itinerario ↓</a>}
             {(legs.length > 0 || activeOptions || simulation) && (
               <div className="tsp-legend">
-                {legs.length > 0 && <span className="tsp-legend-player">Mi ruta</span>}
+                {legs.length > 0 && (!simulation || simulation.mode === 'player') && <span className="tsp-legend-player">Mi ruta</span>}
                 {activeOptions && <span className="tsp-legend-options">Opciones</span>}
-                {(comparison || simulation) && <span className="tsp-legend-optimal">{simulation ? solvers[simulation.circuit.solver].label : 'Ruta óptima'}</span>}
+                {(simulation ? simulation.mode !== 'player' : comparison) && <span className="tsp-legend-optimal">{simulation ? routeLabels[simulation.mode] : 'Ruta óptima'}</span>}
               </div>
             )}
             {renderOptions()}
             {drawMap()}
             {simulation && (
-              <section className="tsp-simulation" aria-label="Simulación de la ruta óptima">
-                <h3>Simulación · {solvers[simulation.circuit.solver].label}</h3>
-                <p>{elapsed === simulation.circuit.cost ? 'Simulación terminada. Volviste a la Entrada principal.' : `Próxima parada: ${stops[simulation.circuit.order[(segment?.leg ?? 0) + 1]].name}`}</p>
+              <section className="tsp-simulation" aria-label={routeLabels[simulation.mode]}>
+                <h3>Simulación · {routeLabels[simulation.mode]}</h3>
+                <p>{elapsed === simulation.circuit.cost
+                  ? `Fin del recorrido en ${stops[simulation.circuit.order.at(-1)!].name}.`
+                  : `Próxima parada: ${stops[simulation.circuit.order[(segment?.leg ?? 0) + 1]].name}`}</p>
                 <progress max={simulation.circuit.cost} value={elapsed} aria-label="Progreso de la simulación" />
                 <p>{time(elapsed)} de {time(simulation.circuit.cost)} simulados</p>
+                {simulation.queue.length > 0 && <p>A continuación: {routeLabels[simulation.queue[0].mode]}</p>}
                 <div className="tsp-toolbar">
                   <button type="button" disabled={!running} onClick={() => setPlaying(false)}>Pausar</button>
                   <button type="button" disabled={running || elapsed >= simulation.circuit.cost} onClick={() => setPlaying(true)}>Continuar</button>
                   <button type="button" onClick={() => { setElapsed(0); setPlaying(true) }}>Volver a reproducir</button>
+                  <button type="button" onClick={stopPlayback}>Salir de la simulación</button>
                 </div>
               </section>
             )}
@@ -361,9 +439,10 @@ export default function TspMission({ mapImage, onBack }: { mapImage: string; onB
                   <div><dt>Óptimo comprobado</dt><dd>{time(comparison.cost)}</dd></div>
                 </dl>
                 <div className="tsp-toolbar">
-                  <button type="button" className="tsp-primary" onClick={() => playCircuit(comparison)}>Simular ruta óptima</button>
+                  <button type="button" className="tsp-primary" onClick={() => playCircuit(comparison, 'own')}>Simular ruta del equipo</button>
                   {options && (
                     <button type="button" aria-pressed={editingReturn} onClick={() => {
+                      stopPlayback()
                       setEditingReturn(!editingReturn)
                       setOverlap(null)
                       if (!editingReturn) mapHeading.current?.focus()

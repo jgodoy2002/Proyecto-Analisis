@@ -1,3 +1,11 @@
+.epcot-tsp .tsp-selected-order {
+  margin-top: .8rem;
+  padding-top: .7rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.tsp-selected-order strong { display: block; font-size: .88rem; color: var(--pine); }
+
 main.epcot-screen.tsp-screen {
   --sunlight: #f7c34d40;
   --reflection: #ddeef998;
@@ -106,6 +114,10 @@ main.epcot-screen.tsp-screen {
 .tsp-toolbar button:not(:disabled):hover,
 .tsp-overlap button:hover { background: var(--sky); }
 .tsp-toolbar button:disabled { cursor: not-allowed; opacity: 0.56; }
+.tsp-replays { margin-block: .75rem; gap: .4rem; }
+.tsp-replays strong { margin-right: .25rem; font-size: .9rem; }
+.tsp-replays button[aria-pressed="true"] { background: var(--pine); color: white; border-color: var(--pine); }
+.tsp-replays button[aria-pressed="true"]:hover { background: var(--ink); }
 .tsp-toolbar .tsp-primary,
 .tsp-primary {
   border-color: var(--gold-ink);
