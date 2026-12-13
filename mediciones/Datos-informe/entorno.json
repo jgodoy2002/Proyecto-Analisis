@@ -1,0 +1,14 @@
+{
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+  "node": "v24.11.0",
+  "os": "win32",
+  "places": 18,
+  "misses": 739,
+  "example": [
+    "2-3-4-6",
+    "the-land the-seas mexico",
+    "the-seas japan",
+    1
+  ],
+  "fecha": "2026-12-13T05:03:01.726Z"
+}

@@ -1,5 +1,4 @@
-import { tourCost } from "./branchAndBound";
-import type { Matrix, Progress } from "./branchAndBound";
+import { tourCost, type Matrix, type Progress } from "./branchAndBound.ts";
 
 // Branch & Bound "clásico": método de la matriz reducida (Little et al., 1963).
 // Diferencias con branchAndBound.ts (el tuyo):

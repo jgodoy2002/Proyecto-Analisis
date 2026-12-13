@@ -1,6 +1,6 @@
-import { solveBranchAndBound } from '../assets/tsp/branchAndBound'
-import { solveBranchAndBoundComunidad } from '../assets/tsp/branchAndBoundComunidad'
-import { streets, walkingRoutes } from './epcot-walking-map'
+import { solveBranchAndBound } from '../assets/tsp/branchAndBound.ts'
+import { solveBranchAndBoundComunidad } from '../assets/tsp/branchAndBoundComunidad.ts'
+import { streets, walkingRoutes } from './epcot-walking-map.ts'
 
 export const solvers = {
   own: { label: 'Mi algoritmo', solve: solveBranchAndBound },
